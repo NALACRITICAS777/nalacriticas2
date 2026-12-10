@@ -8,10 +8,10 @@
 <title>NALA VOID | FAN PAGE</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🌀%3C/text%3E%3C/svg%3E">
 <style>
-:root{--bg:#07070d;--card:rgba(16,16,28,.82);--line:rgba(255,255,255,.08);--kick:#53fc18;--yt:#ff3b3b;--accent:#8b6dff;--tomato:#ff6b4d;--muted:#8a8aa0}
+:root{--bg:#07070d;--card:rgba(16,16,28,.82);--line:rgba(255,255,255,.08);--kick:#53fc18;--yt:#ff3b3b;--accent:#8b6dff;--tomato:#ff6b4d;--muted:#8a8aa0;--tg:linear-gradient(180deg,#a99cff,#7d5fff 45%,#5a3fd6)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;min-height:100vh;padding:20px;font-family:'Segoe UI',system-ui,sans-serif;color:#f2f2f7;display:flex;justify-content:center;overflow-x:hidden;
+body{margin:0;min-height:100vh;padding:20px 20px 70px;font-family:'Segoe UI',system-ui,sans-serif;color:#f2f2f7;display:flex;justify-content:center;overflow-x:hidden;
 background:radial-gradient(ellipse at 15% 0%,rgba(139,109,255,.22),transparent 55%),radial-gradient(ellipse at 90% 100%,rgba(0,242,254,.12),transparent 50%),var(--bg);background-attachment:fixed}
 ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:#333;border-radius:10px}
 button,input,textarea{font:inherit;color:inherit}
@@ -29,7 +29,7 @@ header{display:flex;flex-direction:column;align-items:center;width:100%;padding-
 .k{background:var(--kick);color:#000}.y{background:var(--yt);color:#fff}.i{background:linear-gradient(45deg,#f09433,#bc1888);color:#fff}
 .menu-toggle{position:fixed;top:20px;right:20px;z-index:1001;background:var(--card);border:1px solid var(--line);padding:11px 12px;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;gap:5px;backdrop-filter:blur(10px)}
 .menu-toggle span{width:24px;height:3px;background:#fff;border-radius:2px}
-.drawer{position:fixed;top:0;right:-330px;width:300px;max-width:85vw;height:100vh;background:rgba(10,10,20,.97);backdrop-filter:blur(20px);z-index:1000;padding:80px 18px 20px;transition:right .35s ease;overflow-y:auto;border-left:1px solid var(--line)}
+.drawer{position:fixed;top:0;right:-330px;width:300px;max-width:85vw;height:calc(100vh - 46px);background:rgba(10,10,20,.97);backdrop-filter:blur(20px);z-index:1000;padding:20px 18px;transition:right .35s ease;overflow-y:auto;border-left:1px solid var(--line)}
 .drawer.active{right:0}
 .drawer h2{text-align:center;font-size:.9rem;letter-spacing:.3em;margin:0 0 18px}
 .box{background:rgba(255,255,255,.03);border-radius:14px;padding:12px;margin-bottom:16px}
@@ -38,7 +38,7 @@ header{display:flex;flex-direction:column;align-items:center;width:100%;padding-
 .top-item:hover{transform:translateX(-4px)}
 .empty-top{font-size:.75rem;color:#555;margin:0}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999;display:none}.overlay.active{display:block}
-.input-card{width:100%;background:var(--card);padding:22px;border-radius:20px;margin-bottom:34px;border:1px solid var(--line);backdrop-filter:blur(8px)}
+.input-card{width:100%;background:var(--card);padding:0;margin-bottom:34px}
 input,textarea{width:100%;background:rgba(0,0,0,.5);border:1px solid #2c2c3a;padding:12px;margin-bottom:10px;border-radius:10px;resize:none}
 textarea{min-height:78px;max-height:200px;overflow-y:auto}
 input:focus,textarea:focus{border-color:var(--accent);outline:0}
@@ -50,13 +50,13 @@ input:focus,textarea:focus{border-color:var(--accent);outline:0}
 .poll-btn{padding:0 18px;background:var(--accent);border:0;border-radius:10px;cursor:pointer;font-size:1.2rem}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(3px);z-index:2000;display:none;justify-content:center;align-items:center;padding:15px}
 .modal.open{display:flex}
-.modal-box{background:#0f0f19;padding:24px;border-radius:20px;width:100%;max-width:410px;border:2px solid var(--accent);box-shadow:0 0 25px rgba(139,109,255,.3);max-height:92vh;overflow-y:auto}
+.modal-box{background:#0f0f19;padding:0 0 18px;border-radius:12px;width:100%;max-width:410px;border:2px solid var(--accent);box-shadow:0 0 25px rgba(139,109,255,.3);max-height:92vh;overflow-y:auto}
 .modal-box h3{margin:0 0 14px}
 .add-opt{background:none;border:1px dashed #555;color:#aaa;width:100%;padding:10px;border-radius:8px;cursor:pointer;margin-bottom:12px}
 .add-opt:hover{border-color:#fff;color:#fff}
 .thread{width:100%;margin-bottom:24px;animation:in .3s ease}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
-.msg{background:var(--card);padding:18px;border-radius:18px;border:2px solid var(--u);width:100%;scroll-margin-top:100px}
+.msg{scroll-margin-top:100px}
 .head{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}
 .name{color:var(--u);font-weight:900;font-size:.85rem;word-break:break-word}.time{font-size:.7rem;color:#666;white-space:nowrap}
 .text{line-height:1.5;white-space:pre-wrap;word-break:break-word}
@@ -76,9 +76,10 @@ input:focus,textarea:focus{border-color:var(--accent);outline:0}
 .poll-total{font-size:.7rem;color:#888;text-align:right}
 .hl{animation:hl 1.5s ease-out}@keyframes hl{50%{box-shadow:0 0 30px var(--u);transform:scale(1.02)}}
 .none{color:var(--muted);text-align:center;padding:30px 0}
-.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,30px);background:#1c1c2c;border:1px solid var(--accent);padding:11px 20px;border-radius:12px;font-size:.85rem;opacity:0;pointer-events:none;transition:.3s;z-index:3000;max-width:90vw;text-align:center}
+.toast{position:fixed;bottom:64px;left:50%;transform:translate(-50%,30px);background:#1c1c2c;border:1px solid var(--accent);padding:11px 20px;border-radius:12px;font-size:.85rem;opacity:0;pointer-events:none;transition:.3s;z-index:3000;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.mh h3{margin:0}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:var(--tg);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}.mh h3{margin:0;font-size:.85rem}
+.modal-box>*:not(.mh){width:calc(100% - 36px);margin-left:18px;margin-right:18px}.modal-box>.mh+*{margin-top:14px}.x{color:#fff!important}
 .x{background:none;border:0;color:#888;font-size:1.1rem;cursor:pointer;padding:4px 8px;border-radius:8px}.x:hover{color:#fff;background:rgba(255,255,255,.08)}
 .lbl{display:block;font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin:8px 0 6px}
 .orow{display:flex;gap:8px;align-items:center;margin-bottom:8px}.orow input{margin:0}
@@ -86,19 +87,52 @@ input:focus,textarea:focus{border-color:var(--accent);outline:0}
 .del{background:none;border:0;color:#777;cursor:pointer;font-size:1rem;padding:4px 6px;border-radius:6px}.del:hover{color:var(--yt)}
 .opt.lead .bar{opacity:.4}.opt small{opacity:.6;font-weight:400}
 .poll-btn.emo{background:#2a2a3a}
-.emoji-pop{position:fixed;z-index:2500;width:290px;max-height:220px;overflow-y:auto;background:#11111c;border:1px solid var(--accent);border-radius:14px;padding:8px;display:none;grid-template-columns:repeat(7,1fr);gap:2px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
-.emoji-pop.open{display:grid}
-.emoji-pop button{background:none;border:0;font-size:1.4rem;padding:5px;border-radius:8px;cursor:pointer}.emoji-pop button:hover{background:rgba(255,255,255,.12)}
-#mascot{position:fixed;right:18px;bottom:18px;width:clamp(70px,18vw,110px);z-index:900;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6));animation:bob 3s ease-in-out infinite}
+.emoji-pop{position:fixed;z-index:2500;width:310px;max-width:94vw;background:#11111c;border:2px solid var(--accent);border-radius:12px;display:none;flex-direction:column;box-shadow:0 12px 34px rgba(0,0,0,.7);overflow:hidden;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+.emoji-pop.open{display:flex}
+.etabs{display:flex;background:var(--tg)}.etabs button{flex:1;border:0;background:none;font-size:1.25rem;padding:7px 0;cursor:pointer;border-bottom:3px solid transparent;font-family:inherit}.etabs button.on{background:rgba(0,0,0,.28);border-bottom-color:#fff}
+.ename{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:8px 10px 2px}
+.egrid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:6px 8px 10px;height:170px;overflow-y:auto;align-content:start}
+.egrid button{background:none;border:0;font-size:1.5rem;line-height:1;padding:5px 0;border-radius:8px;cursor:pointer;font-family:inherit}.egrid button:hover{background:rgba(139,109,255,.35)}
+#mascot{position:fixed;right:18px;bottom:62px;transform-origin:50% 90%;width:clamp(70px,18vw,110px);z-index:900;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6));animation:bob 3s ease-in-out infinite}
 #mascot img{width:100%;display:block;pointer-events:none;-webkit-user-drag:none}
 @keyframes bob{50%{transform:translateY(-5px)}}
 #mascot.hop{animation:hop .45s}@keyframes hop{30%{transform:translateY(-20px) rotate(-6deg)}60%{transform:translateY(0) rotate(5deg)}}
-#mascot.grab{cursor:grabbing;animation:wobble .3s ease-in-out infinite alternate}@keyframes wobble{from{transform:rotate(-10deg) scale(1.1)}to{transform:rotate(10deg) scale(1.1)}}
+#mascot.grab{cursor:grabbing;animation:jiggle .2s ease-in-out infinite alternate}@keyframes jiggle{0%{transform:rotate(-13deg) scale(1.14,.9) translateY(-4px)}100%{transform:rotate(13deg) scale(.92,1.14) translateY(-8px)}}
+.spark{position:fixed;pointer-events:none;z-index:901;font-size:16px;animation:spark .9s ease-out forwards}@keyframes spark{to{transform:translate(var(--dx),-55px) scale(.4);opacity:0}}
+.win{width:100%;background:var(--card);border:2px solid var(--u,#6b4fe0);border-radius:12px 12px 6px 6px;overflow:hidden;backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.tbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;font-weight:700;font-size:.8rem;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);background:var(--tg)}
+.win .tbar{background:linear-gradient(180deg,color-mix(in srgb,var(--u,#8b6dff) 65%,#fff),var(--u,#8b6dff) 45%,color-mix(in srgb,var(--u,#8b6dff) 60%,#000))}
+.tbar .name{color:#fff}.tbar .time{color:rgba(255,255,255,.85)}.tr{display:flex;align-items:center;gap:8px}
+.tb-min{width:22px;height:22px;border-radius:5px;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.18);color:#fff;font-weight:900;line-height:1;cursor:pointer;padding:0}
+.wb{padding:16px}.msg.min .wb{display:none}
+.taskbar{position:fixed;left:0;right:0;bottom:0;height:46px;z-index:950;display:flex;align-items:center;gap:6px;padding-right:0;background:linear-gradient(180deg,#4a3aa8,#2e2275 14%,#2a1f6b 90%,#1c1450);border-top:2px solid #8b6dff;overflow:hidden}
+.start{height:100%;flex:none;padding:0 22px 0 14px;border:0;border-radius:0 16px 16px 0;background:linear-gradient(180deg,#7bf546,#3fb50e 55%,#2e8f08);color:#fff;font-weight:900;font-style:italic;font-size:1rem;text-shadow:1px 1px 2px #000;cursor:pointer;box-shadow:inset -2px 0 4px rgba(0,0,0,.35)}
+.tb{height:32px;flex:none;padding:0 13px;border:1px solid rgba(255,255,255,.25);border-radius:6px;background:rgba(255,255,255,.1);color:#fff;font-size:.8rem;cursor:pointer;white-space:nowrap}
+.tb.on{background:rgba(0,0,0,.4);box-shadow:inset 0 2px 5px rgba(0,0,0,.6);border-color:rgba(255,255,255,.5)}
+.clock{margin-left:auto;flex:none;padding:0 12px;font-size:.8rem;background:rgba(0,0,0,.25);height:100%;display:flex;align-items:center;border-left:1px solid rgba(255,255,255,.2)}
+.view{width:100%}
+.paint{max-width:560px;margin:0 auto 22px;--u:#8b6dff}
+.menubar{display:flex;gap:2px;padding:3px 6px;background:#d8d4ec;border-bottom:1px solid #9b94c8}
+.menubar button{background:none;border:0;padding:3px 10px;font-size:.78rem;color:#111;cursor:pointer;border-radius:3px}.menubar button:hover{background:#7d5fff;color:#fff}
+.pbody{display:flex;background:#c9c4e4;padding:6px;gap:6px}
+.tools{display:grid;grid-template-columns:repeat(2,30px);gap:2px;align-content:start}
+.tools button{width:30px;height:30px;border:2px outset #eee;background:#d8d4ec;cursor:pointer;font-size:1rem;padding:0;color:#222;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+.tools button.on,.sizes button.on{border-style:inset;background:#f1eefc}
+.cvwrap{flex:1;min-width:0;background:#7d7a96;border:2px inset #aaa;padding:4px}
+#cv{display:block;background:#fff;width:100%;max-width:480px;height:auto;cursor:crosshair;touch-action:none}
+.pal{display:flex;gap:8px;align-items:center;padding:6px;background:#c9c4e4;flex-wrap:wrap}
+.fg{width:34px;height:34px;border:2px inset #aaa;background:#000;flex:none;position:relative}.fg input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0}
+.swatches{display:grid;grid-template-rows:repeat(2,18px);grid-auto-flow:column;grid-auto-columns:18px;gap:1px}.swatches button{border:1px solid #555;padding:0;cursor:pointer}
+.sizes{display:flex;gap:3px;margin-left:auto}.sizes button{width:34px;height:34px;border:2px outset #eee;background:#d8d4ec;cursor:pointer;display:grid;place-items:center;padding:0}.sizes i{display:block;background:#000;width:22px;border-radius:99px}
+.pstatus{padding:4px 8px;background:#d8d4ec;color:#111;font-size:.72rem;border-top:1px solid #9b94c8}
+.send{max-width:560px;margin:0 auto 24px;--u:#43e97b}.send .hint{font-size:.75rem;color:var(--muted);margin:10px 0 0}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;width:100%}.gal .none{grid-column:1/-1}
+.gal figure{margin:0}.gal img{display:block;width:100%;height:auto;background:#fff}.cap{padding:8px 10px;font-size:.75rem;color:var(--muted)}
+.vtitle{text-align:center;color:var(--muted);font-size:.85rem;margin:0 0 18px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<button class="menu-toggle" id="menuBtn" aria-label="Abrir ranking"><span></span><span></span><span></span></button>
 <div class="overlay" id="overlay"></div>
 <aside class="drawer" id="drawer" aria-label="Ranking">
   <h2>RANKING</h2>
@@ -137,7 +171,8 @@ input:focus,textarea:focus{border-color:var(--accent);outline:0}
     </nav>
   </header>
 
-  <section class="input-card">
+  <div class="view" id="view-comentarios">
+  <section class="win input-card"><div class="tbar"><span>✎ Nuevo mensaje</span></div><div class="wb">
     <input id="username" placeholder="Nickname..." maxlength="24" autocomplete="nickname">
     <textarea id="commentText" rows="3" maxlength="500" placeholder="Comenta algo papu... (Ctrl+Enter para enviar)"></textarea>
     <div class="count"><span id="cnt">0</span>/500</div>
@@ -145,12 +180,35 @@ input:focus,textarea:focus{border-color:var(--accent);outline:0}
       <button class="poll-btn" id="pollOpen" type="button" title="Crear encuesta" aria-label="Crear encuesta">📊</button>
       <button class="poll-btn emo" type="button" data-a="emoji" data-target="commentText" title="Emojis" aria-label="Emojis">😊</button>
       <button class="btn" id="sendBtn" type="button">Publica tu webada</button>
-    </div>
+    </div></div>
   </section>
 
   <section id="list" style="width:100%"><p class="none">Cargando comentarios…</p></section>
+  </div>
+
+  <div class="view" id="view-dibujar" hidden>
+    <section class="win paint">
+      <div class="tbar"><span>🎨 sin título - Paint</span></div>
+      <div class="menubar"><button type="button" id="pNew">Nuevo</button><button type="button" id="pUndo">Deshacer</button></div>
+      <div class="pbody"><div class="tools" id="tools"></div><div class="cvwrap"><canvas id="cv" width="480" height="320"></canvas></div></div>
+      <div class="pal"><label class="fg" id="fg" title="Color personalizado"><input type="color" id="pcol" value="#000000"></label><div class="swatches" id="swatches"></div><div class="sizes" id="sizes"></div></div>
+      <div class="pstatus" id="pstatus"></div>
+    </section>
+    <section class="win send"><div class="tbar"><span>📨 Enviar a revisión</span></div><div class="wb">
+      <input id="dTitle" placeholder="Título del dibujo" maxlength="40" autocomplete="off">
+      <input id="dNick" placeholder="Tu nick" maxlength="24" autocomplete="off">
+      <button class="btn pri" id="dSend" type="button">Enviar a revisión</button>
+      <p class="hint">Tu dibujo aparecerá en la galería cuando sea aprobado.</p>
+    </div></section>
+  </div>
+
+  <div class="view" id="view-galeria" hidden>
+    <p class="vtitle">Dibujos de la comunidad aprobados ✅</p>
+    <div class="gal" id="gal"><p class="none">Cargando…</p></div>
+  </div>
 </main>
-<div class="emoji-pop" id="emojiPop" role="listbox" aria-label="Emojis"></div>
+<div class="emoji-pop" id="emojiPop" aria-label="Emojis"><div class="etabs" id="etabs"></div><div class="ename" id="ename"></div><div class="egrid" id="egrid"></div></div>
+<nav class="taskbar"><button class="start" id="menuBtn" type="button" aria-label="Abrir ranking">⊞ Ranking</button><button class="tb" data-view="comentarios" type="button">💬 Chat</button><button class="tb" data-view="dibujar" type="button">🎨 Dibujar</button><button class="tb" data-view="galeria" type="button">📁 Galería</button><span class="clock" id="clock"></span></nav>
 <div id="mascot" role="img" aria-label="Mascota Nala, arrástrala"><img id="mImg" src="nala_1.png" alt="" draggable="false"></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -256,7 +314,7 @@ function votePoll(id,key){
 }
 
 /* Render */
-const ui={replies:new Set(),boxes:new Set()};
+const ui={replies:new Set(),boxes:new Set(),min:new Set()};
 let DATA=[];
 
 function pollHtml(p){
@@ -276,8 +334,8 @@ function render(){
   if(!posts.length){list.innerHTML='<p class="none">Aún no hay comentarios. ¡Sé el primero! 👻</p>'}
   else list.innerHTML=posts.map(p=>{
     const rs=DATA.filter(d=>d.parentId===p.id),my=ls.get('v_'+p.id),id=esc(p.id);
-    return`<article class="thread"><div class="msg" id="msg-${id}" style="--u:${colorOf(p.color)}">
-      <div class="head"><span class="name">${esc(clean(p.autor,24))}</span><span class="time">${ago(p.fecha)}</span></div>
+    return`<article class="thread"><div class="msg win ${ui.min.has(p.id)?'min':''}" id="msg-${id}" style="--u:${colorOf(p.color)}">
+      <div class="tbar"><span class="name">${esc(clean(p.autor,24))}</span><span class="tr"><span class="time">${ago(p.fecha)}</span><button class="tb-min" data-a="min" data-id="${id}" aria-label="Minimizar">–</button></span></div><div class="wb">
       ${p.mensaje?`<div class="text">${esc(clean(p.mensaje,500))}</div>`:''}${pollHtml(p)}
       <div class="actions">
         <button class="act ${my==='likes'?'up':''}" data-a="vote" data-id="${id}" data-t="likes">👍 ${num(p.likes)}</button>
@@ -290,7 +348,7 @@ function render(){
         <input id="user-${id}" placeholder="Tu nick..." maxlength="24" value="${esc(ls.get('nick')||'')}">
         <textarea id="text-${id}" rows="2" maxlength="500" placeholder="Tu respuesta..."></textarea>
         <div class="row"><button class="poll-btn emo" type="button" data-a="emoji" data-target="text-${id}" aria-label="Emojis">😊</button><button class="btn" data-a="reply" data-id="${id}">Enviar respuesta</button></div>
-      </div></div>
+      </div></div></div>
       <div class="replies ${ui.replies.has(p.id)?'open':''}" id="replies-${id}">${rs.map(r=>`<div class="reply"><div class="head"><span class="name">${esc(clean(r.autor,24))}</span><span class="time">${ago(r.fecha)}</span></div><div class="text">${esc(clean(r.mensaje,500))}</div></div>`).join('')}</div>
     </article>`}).join('');
   Object.entries(drafts).forEach(([k,v])=>{const el=$(k);if(el){el.value=v;if(el.tagName==='TEXTAREA')grow(el)}});
@@ -318,6 +376,7 @@ $('list').addEventListener('click',e=>{
   else if(a==='poll')votePoll(id,b.dataset.k);
   else if(a==='box'){ui.boxes.has(id)?ui.boxes.delete(id):ui.boxes.add(id);$('box-'+id).classList.toggle('open')}
   else if(a==='replies'){ui.replies.has(id)?ui.replies.delete(id):ui.replies.add(id);$('replies-'+id).classList.toggle('open')}
+  else if(a==='min'){ui.min.has(id)?ui.min.delete(id):ui.min.add(id);$('msg-'+id).classList.toggle('min')}
   else if(a==='reply')addComment(id);
 });
 
@@ -341,12 +400,17 @@ function grow(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeigh
 document.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')grow(e.target)});
 
 /* Emojis */
-const EMOJIS='😀 😁 😂 🤣 😊 😍 😘 😎 🤔 😅 😭 😡 🥺 😴 🤯 😱 🥳 🤡 💀 👻 👽 🤖 🎃 😈 👍 👎 👏 🙌 🙏 💪 👀 🔥 ✨ ⭐ 💜 ❤️ 💔 💯 🎮 🍅 🍕 🍔 🎉 🎁 🌙 ☠️ 🩸 🕯️ 🔪 🚪 🗿 🐱 🐶 🦊 🐸 🌀 ⚡ 💥 🎵 😏 🙄 😬 🤝 🫡 🤪 😤 🥵 🥶'.split(' ');
+const CATS=[['😀','Caritas','😀 😁 😂 🤣 😊 😍 😘 😎 🤔 😅 😭 😡 🥺 😴 🤯 😱 🥳 🤡 😏 🙄 😬 🤪 😤 🥵 🥶 😇 😋 😜 🤗 😢 😳 😌'],
+['👍','Gestos','👍 👎 👏 🙌 🙏 💪 👀 👋 🤝 ✌️ 🤞 👌 🤙 🤟 ✊ 👊 🤘 👉 👈 👆 👇 ☝️ ✋ 🤚 🙈 🙉 🙊 🧠 💋'],
+['❤️','Corazones','❤️ 🧡 💛 💚 💙 💜 🖤 🤍 💔 ❣️ 💕 💞 💖 💗 💓 💯 ✨ ⭐ 🌟 💫 🔥 💥 🎉 🎊 🎁'],
+['👻','Terror y juegos','👻 💀 ☠️ 👽 🤖 🎃 😈 👹 🕯️ 🔪 🚪 🗿 🌙 🕷️ 🦇 ⚰️ 🔮 🎮 🕹️ 🎲 🎵 🎤 🎧 📺 🌀 ⚡'],
+['🐱','Animales y comida','🐱 🐶 🦊 🐸 🐼 🐰 🐻 🦄 🐔 🐧 🦆 🐢 🍅 🍕 🍔 🍟 🌮 🍩 🍪 🍫 🍿 ☕ 🍺 🎂']].map(([i,n,s])=>({i,n,e:s.split(' ')}));
 const pop=$('emojiPop');let emoTarget=null;
-EMOJIS.forEach(e=>{const b=document.createElement('button');b.type='button';b.textContent=e;b.dataset.e=e;pop.appendChild(b)});
+function showCat(c){$('etabs').innerHTML=CATS.map((x,i)=>`<button type="button" data-c="${i}" class="${i===c?'on':''}" title="${x.n}">${x.i}</button>`).join('');$('ename').textContent=CATS[c].n;$('egrid').innerHTML=CATS[c].e.map(e=>`<button type="button" data-e="${e}">${e}</button>`).join('');$('egrid').scrollTop=0}
+showCat(0);
 const closeEmoji=()=>{pop.classList.remove('open');emoTarget=null};
 document.addEventListener('click',ev=>{
-  const t=ev.target.closest('[data-a="emoji"]'),pick=ev.target.closest('#emojiPop button');
+  const t=ev.target.closest('[data-a="emoji"]'),pick=ev.target.closest('#emojiPop [data-e]'),tab=ev.target.closest('#emojiPop [data-c]');if(tab)return showCat(+tab.dataset.c);
   if(pick){
     const el=$(emoTarget);if(!el)return closeEmoji();
     const s=el.selectionStart??el.value.length,e=el.selectionEnd??s,em=pick.dataset.e;
@@ -357,8 +421,8 @@ document.addEventListener('click',ev=>{
   if(t){
     if(pop.classList.contains('open')&&emoTarget===t.dataset.target)return closeEmoji();
     emoTarget=t.dataset.target;const r=t.getBoundingClientRect();
-    pop.style.left=Math.min(Math.max(8,r.left),innerWidth-298)+'px';
-    pop.style.top=(r.top-228>8?r.top-228:r.bottom+8)+'px';
+    pop.style.left=Math.min(Math.max(8,r.left),innerWidth-318)+'px';
+    pop.style.top=(r.top-252>8?r.top-252:r.bottom+8)+'px';
     pop.classList.add('open');return;
   }
   if(!ev.target.closest('#emojiPop'))closeEmoji();
@@ -371,7 +435,7 @@ addEventListener('scroll',closeEmoji,{passive:true});
   const m=$('mascot'),img=$('mImg'),A='nala_1.png',B='nala_2.png';
   let okB=false;const pre=new Image();pre.onload=()=>okB=true;pre.src=B;
   img.onerror=()=>{m.textContent='👻';m.style.fontSize='56px';m.style.width='auto'};
-  let drag=false,moved=0,ox=0,oy=0,sx=0,sy=0,sw=null,alt=false;
+  let drag=false,moved=0,ox=0,oy=0,sx=0,sy=0,sw=null,sp=null,alt=false;
   const setImg=b=>{if(okB&&img.isConnected)img.src=b?B:A};
   function place(x,y){
     const w=m.offsetWidth,h=m.offsetHeight;
@@ -381,15 +445,16 @@ addEventListener('scroll',closeEmoji,{passive:true});
   function restore(){
     try{const p=JSON.parse(ls.get('mpos')||'null');if(p&&isFinite(p.x)&&isFinite(p.y))place(p.x*(innerWidth-m.offsetWidth),p.y*(innerHeight-m.offsetHeight))}catch{}
   }
+  function spark(){const r=m.getBoundingClientRect(),s=document.createElement('span');s.className='spark';s.textContent=['✨','💜','⭐'][Math.random()*3|0];s.style.left=r.left+Math.random()*r.width+'px';s.style.top=r.top+Math.random()*r.height*.6+'px';s.style.setProperty('--dx',(Math.random()*60-30)+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),900)}
   m.addEventListener('pointerdown',e=>{
     e.preventDefault();m.setPointerCapture(e.pointerId);
     const r=m.getBoundingClientRect();ox=e.clientX-r.left;oy=e.clientY-r.top;sx=e.clientX;sy=e.clientY;moved=0;drag=true;
     m.classList.remove('hop');m.classList.add('grab');alt=true;setImg(true);
-    sw=setInterval(()=>{alt=!alt;setImg(alt)},230);
+    sw=setInterval(()=>{alt=!alt;setImg(alt)},170);sp=setInterval(spark,140);
   });
   m.addEventListener('pointermove',e=>{if(!drag)return;moved=Math.max(moved,Math.hypot(e.clientX-sx,e.clientY-sy));if(moved>=4)place(e.clientX-ox,e.clientY-oy)});
   const end=()=>{
-    if(!drag)return;drag=false;clearInterval(sw);m.classList.remove('grab');setImg(false);
+    if(!drag)return;drag=false;clearInterval(sw);clearInterval(sp);m.classList.remove('grab');setImg(false);
     if(moved<5){void m.offsetWidth;m.classList.add('hop')}
     else{const r=m.getBoundingClientRect();ls.set('mpos',JSON.stringify({x:r.left/Math.max(1,innerWidth-r.width),y:r.top/Math.max(1,innerHeight-r.height)}))}
   };
@@ -397,6 +462,85 @@ addEventListener('scroll',closeEmoji,{passive:true});
   m.addEventListener('animationend',()=>m.classList.remove('hop'));
   img.addEventListener('load',restore,{once:true});addEventListener('resize',restore);restore();
 })();
+
+/* Vistas (barra de tareas) */
+const VIEWS=['comentarios','dibujar','galeria'];
+function show(v){document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!=='view-'+v);document.querySelectorAll('.tb[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v));try{history.replaceState(null,'','#'+v)}catch{}scrollTo(0,0)}
+document.querySelectorAll('.tb[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view));
+show(VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'comentarios');
+const tick=()=>$('clock').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});tick();setInterval(tick,20000);
+
+/* Paint estilo XP */
+(()=>{
+  const cv=$('cv'),ctx=cv.getContext('2d',{willReadFrequently:true}),W=cv.width,H=cv.height,SIZES=[2,4,8,14];
+  const TOOLS=[['pencil','✏️','Lápiz','Lápiz: dibuja líneas finas de 1 punto.'],['brush','🖌️','Pincel','Pincel: dibuja con el grosor elegido.'],['air','💨','Aerógrafo','Aerógrafo: pinta con spray.'],['eraser','⌫','Borrador','Borrador: borra con blanco.'],['fill','💧','Relleno','Relleno: rellena una zona con el color.'],['pick','💉','Selector de color','Selector: toma un color del dibujo.'],['line','╱','Línea','Línea: dibuja una línea recta.'],['rect','▭','Rectángulo','Rectángulo: dibuja un rectángulo.'],['ellipse','◯','Elipse','Elipse: dibuja una elipse.']];
+  const PAL='#000000 #808080 #800000 #808000 #008000 #008080 #000080 #800080 #808040 #004040 #0080ff #004080 #8000ff #804000 #ffffff #c0c0c0 #ff0000 #ffff00 #00ff00 #00ffff #0000ff #ff00ff #ffff80 #00ff80 #80ffff #8080ff #ff0080 #ff8040'.split(' ');
+  let tool='pencil',color='#000000',si=1,down=false,last=null,start=null,snap=null,air=null,hist=[],dirty=false;
+  const tl=$('tools');
+  TOOLS.forEach(([id,ic,n])=>{const b=document.createElement('button');b.type='button';b.dataset.t=id;b.title=n;b.textContent=ic;b.onclick=()=>setTool(id);tl.appendChild(b)});
+  function setTool(id){tool=id;[...tl.children].forEach(b=>b.classList.toggle('on',b.dataset.t===id));$('pstatus').textContent=TOOLS.find(t=>t[0]===id)[3]}
+  function setColor(c){color=c;$('fg').style.background=c;$('pcol').value=c}
+  for(let i=0;i<14;i++)[PAL[i],PAL[i+14]].forEach(c=>{const b=document.createElement('button');b.type='button';b.style.background=c;b.title=c;b.onclick=()=>setColor(c);$('swatches').appendChild(b)});
+  $('pcol').oninput=e=>setColor(e.target.value);
+  const sb=$('sizes');
+  SIZES.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.title='Grosor '+(i+1);b.innerHTML='<i style="height:'+Math.max(2,s/2)+'px"></i>';b.onclick=()=>{si=i;[...sb.children].forEach((x,j)=>x.classList.toggle('on',j===i))};sb.appendChild(b)});
+  sb.children[si].classList.add('on');setTool('pencil');
+  const pos=e=>{const r=cv.getBoundingClientRect();return[Math.min(W-1,Math.max(0,(e.clientX-r.left)*W/r.width)),Math.min(H-1,Math.max(0,(e.clientY-r.top)*H/r.height))]};
+  const style=(w,c)=>{ctx.lineWidth=w;ctx.strokeStyle=ctx.fillStyle=c;ctx.lineCap=ctx.lineJoin='round'};
+  const width=()=>{const s=SIZES[si];return tool==='pencil'?1:tool==='eraser'?s*2:tool==='brush'?s:Math.max(1,s/2)};
+  const ink=()=>tool==='eraser'?'#ffffff':color;
+  function dot([x,y]){const w=width();style(w,ink());if(w<=1)ctx.fillRect(Math.round(x),Math.round(y),1,1);else{ctx.beginPath();ctx.arc(x,y,w/2,0,7);ctx.fill()}}
+  function seg(a,b){style(width(),ink());ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
+  function spray([x,y]){ctx.fillStyle=color;const r=SIZES[si]*1.5;for(let i=0;i<14;i++){const a=Math.random()*6.283,d=Math.sqrt(Math.random())*r;ctx.fillRect(Math.round(x+Math.cos(a)*d),Math.round(y+Math.sin(a)*d),1,1)}}
+  function shape(a,b){ctx.putImageData(snap,0,0);style(width(),color);ctx.beginPath();
+    if(tool==='line'){ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])}
+    else if(tool==='rect')ctx.rect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
+    else ctx.ellipse((a[0]+b[0])/2,(a[1]+b[1])/2,Math.abs(b[0]-a[0])/2,Math.abs(b[1]-a[1])/2,0,0,6.283);
+    ctx.stroke()}
+  function flood(x,y,hex){
+    x|=0;y|=0;const img=ctx.getImageData(0,0,W,H),d=new Uint32Array(img.data.buffer),t=d[y*W+x];
+    const n=parseInt(hex.slice(1),16),c=((255<<24)|((n&255)<<16)|(((n>>8)&255)<<8)|(n>>16))>>>0;
+    if(t===c)return;const st=[y*W+x];
+    while(st.length){const i=st.pop();if(d[i]!==t)continue;d[i]=c;const px=i%W;if(px>0)st.push(i-1);if(px<W-1)st.push(i+1);if(i>=W)st.push(i-W);if(i<W*(H-1))st.push(i+W)}
+    ctx.putImageData(img,0,0)}
+  function save(){hist.push(ctx.getImageData(0,0,W,H));if(hist.length>25)hist.shift();dirty=hist.length>1}
+  function blank(){ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H)}
+  blank();hist=[ctx.getImageData(0,0,W,H)];
+  cv.addEventListener('pointerdown',e=>{
+    e.preventDefault();cv.setPointerCapture(e.pointerId);const p=pos(e);
+    if(tool==='fill'){flood(p[0],p[1],color);save();return}
+    if(tool==='pick'){const d=ctx.getImageData(p[0]|0,p[1]|0,1,1).data;setColor('#'+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,'0')).join(''));setTool('pencil');return}
+    down=true;last=start=p;
+    if(['line','rect','ellipse'].includes(tool))snap=ctx.getImageData(0,0,W,H);
+    else if(tool==='air'){spray(p);air=setInterval(()=>spray(last),25)}
+    else dot(p);
+  });
+  cv.addEventListener('pointermove',e=>{if(!down)return;const p=pos(e);if(snap)shape(start,p);else if(tool!=='air')seg(last,p);last=p});
+  const up=()=>{if(!down)return;down=false;clearInterval(air);snap=null;save()};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  $('pNew').onclick=()=>{blank();save();toast('Lienzo nuevo (puedes deshacer)')};
+  $('pUndo').onclick=()=>{if(hist.length>1){hist.pop();ctx.putImageData(hist[hist.length-1],0,0);dirty=hist.length>1}};
+  $('dNick').value=ls.get('nick')||'';
+  $('dSend').onclick=()=>{
+    if(!dirty)return toast('Dibuja algo primero 🎨');
+    if(Date.now()-num(ls.get('lastDraw'))<30000)return toast('Espera un poco antes de enviar otro dibujo');
+    let img=cv.toDataURL('image/png');if(img.length>140000)img=cv.toDataURL('image/jpeg',.8);
+    if(img.length>140000)return toast('El dibujo pesa demasiado, simplifícalo');
+    const autor=clean($('dNick').value,24)||'Anónimo';
+    $('dSend').disabled=true;ls.set('lastDraw',Date.now());
+    db.ref('pendientes').push({autor,titulo:clean($('dTitle').value,40)||'Sin título',img,fecha:firebase.database.ServerValue.TIMESTAMP})
+      .then(()=>{toast('¡Enviado! Se publicará cuando sea aprobado ✅');blank();hist=[ctx.getImageData(0,0,W,H)];dirty=false;$('dTitle').value=''})
+      .catch(()=>{ls.del('lastDraw');toast('No se pudo enviar. Intenta de nuevo.')})
+      .finally(()=>$('dSend').disabled=false);
+  };
+})();
+
+/* Galería (solo dibujos aprobados) */
+const OKIMG=/^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+\/=]+$/;
+db.ref('dibujos').limitToLast(60).on('value',s=>{
+  const a=[];s.forEach(c=>{const d=c.val();if(d&&typeof d.img==='string'&&d.img.length<150000&&OKIMG.test(d.img))a.push(d)});a.reverse();
+  $('gal').innerHTML=a.length?a.map(d=>`<figure class="win"><div class="tbar"><span>${esc(clean(d.titulo,40)||'Sin título')}</span></div><img src="${d.img}" alt="Dibujo de ${esc(clean(d.autor,24))}" loading="lazy"><figcaption class="cap">por <b>${esc(clean(d.autor,24))}</b> · ${ago(d.fecha)}</figcaption></figure>`).join(''):'<p class="none">Aún no hay dibujos aprobados. ¡Dibuja el primero! 🎨</p>';
+},()=>{$('gal').innerHTML='<p class="none">No se pudo cargar la galería.</p>'});
 </script>
 </body>
 </html>
