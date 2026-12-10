@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com https://*.firebaseio.com; connect-src https://*.firebaseio.com wss://*.firebaseio.com; frame-src https://*.firebaseio.com; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>NALA VOID | FAN PAGE</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🌀%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#07070d;--card:rgba(16,16,28,.82);--line:rgba(255,255,255,.08);--kick:#53fc18;--yt:#ff3b3b;--accent:#8b6dff;--tomato:#ff6b4d;--muted:#8a8aa0}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;padding:20px;font-family:'Segoe UI',system-ui,sans-serif;color:#f2f2f7;display:flex;justify-content:center;overflow-x:hidden;
+background:radial-gradient(ellipse at 15% 0%,rgba(139,109,255,.22),transparent 55%),radial-gradient(ellipse at 90% 100%,rgba(0,242,254,.12),transparent 50%),var(--bg);background-attachment:fixed}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:#333;border-radius:10px}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.container{width:100%;max-width:660px;display:flex;flex-direction:column;align-items:center}
+header{display:flex;flex-direction:column;align-items:center;width:100%;padding-top:10px}
+.logo{margin:0;font-size:clamp(2.4rem,9vw,4rem);font-weight:900;letter-spacing:.18em;text-transform:uppercase;background:linear-gradient(#fff,var(--accent));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:glitch 3s infinite}
+@keyframes glitch{0%,92%,100%{text-shadow:none;transform:none}94%{text-shadow:3px 0 var(--yt),-3px 0 var(--accent);transform:translate(-2px,1px)}97%{text-shadow:-3px 0 var(--kick),3px 0 var(--yt);transform:translate(2px,-1px)}}
+.tag{color:var(--muted);font-size:.8rem;margin:6px 0 0;letter-spacing:.1em}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:.7rem;color:var(--muted);margin-top:10px}
+.dot{width:8px;height:8px;border-radius:50%;background:#555}.dot.on{background:var(--kick);box-shadow:0 0 8px var(--kick)}
+.social{display:flex;gap:10px;margin:16px 0 28px;flex-wrap:wrap;justify-content:center}
+.social a{padding:9px 20px;border-radius:99px;text-decoration:none;font-weight:800;font-size:.75rem;text-transform:uppercase;transition:transform .15s}
+.social a:hover{transform:translateY(-2px)}
+.k{background:var(--kick);color:#000}.y{background:var(--yt);color:#fff}.i{background:linear-gradient(45deg,#f09433,#bc1888);color:#fff}
+.menu-toggle{position:fixed;top:20px;right:20px;z-index:1001;background:var(--card);border:1px solid var(--line);padding:11px 12px;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;gap:5px;backdrop-filter:blur(10px)}
+.menu-toggle span{width:24px;height:3px;background:#fff;border-radius:2px}
+.drawer{position:fixed;top:0;right:-330px;width:300px;max-width:85vw;height:100vh;background:rgba(10,10,20,.97);backdrop-filter:blur(20px);z-index:1000;padding:80px 18px 20px;transition:right .35s ease;overflow-y:auto;border-left:1px solid var(--line)}
+.drawer.active{right:0}
+.drawer h2{text-align:center;font-size:.9rem;letter-spacing:.3em;margin:0 0 18px}
+.box{background:rgba(255,255,255,.03);border-radius:14px;padding:12px;margin-bottom:16px}
+.box h3{margin:0 0 8px;font-size:.85rem}
+.top-item{display:block;width:100%;text-align:left;font-size:.75rem;background:rgba(0,0,0,.35);padding:9px;border:0;border-left:3px solid var(--c);border-radius:8px;margin-bottom:6px;cursor:pointer;transition:transform .2s}
+.top-item:hover{transform:translateX(-4px)}
+.empty-top{font-size:.75rem;color:#555;margin:0}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999;display:none}.overlay.active{display:block}
+.input-card{width:100%;background:var(--card);padding:22px;border-radius:20px;margin-bottom:34px;border:1px solid var(--line);backdrop-filter:blur(8px)}
+input,textarea{width:100%;background:rgba(0,0,0,.5);border:1px solid #2c2c3a;padding:12px;margin-bottom:10px;border-radius:10px;resize:none}
+textarea{min-height:78px;max-height:200px;overflow-y:auto}
+input:focus,textarea:focus{border-color:var(--accent);outline:0}
+.row{display:flex;gap:10px;align-items:stretch}
+.count{font-size:.7rem;color:var(--muted);text-align:right;margin:-4px 0 10px}
+.btn{padding:13px;border:0;border-radius:10px;font-weight:800;cursor:pointer;text-transform:uppercase;font-size:.8rem;flex:1;background:#fff;color:#000;transition:opacity .15s,transform .1s}
+.btn:hover{opacity:.9}.btn:active{transform:scale(.98)}.btn:disabled{opacity:.5;cursor:wait}
+.btn.sec{background:#2a2a3a;color:#fff}.btn.pri{background:var(--accent);color:#fff}
+.poll-btn{padding:0 18px;background:var(--accent);border:0;border-radius:10px;cursor:pointer;font-size:1.2rem}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(3px);z-index:2000;display:none;justify-content:center;align-items:center;padding:15px}
+.modal.open{display:flex}
+.modal-box{background:#0f0f19;padding:24px;border-radius:20px;width:100%;max-width:410px;border:2px solid var(--accent);box-shadow:0 0 25px rgba(139,109,255,.3);max-height:92vh;overflow-y:auto}
+.modal-box h3{margin:0 0 14px}
+.add-opt{background:none;border:1px dashed #555;color:#aaa;width:100%;padding:10px;border-radius:8px;cursor:pointer;margin-bottom:12px}
+.add-opt:hover{border-color:#fff;color:#fff}
+.thread{width:100%;margin-bottom:24px;animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.msg{background:var(--card);padding:18px;border-radius:18px;border:2px solid var(--u);width:100%;scroll-margin-top:100px}
+.head{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}
+.name{color:var(--u);font-weight:900;font-size:.85rem;word-break:break-word}.time{font-size:.7rem;color:#666;white-space:nowrap}
+.text{line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;border-top:1px solid var(--line);padding-top:12px;font-size:.85rem}
+.act{background:none;border:0;color:#888;cursor:pointer;padding:2px 0}.act:hover{color:#fff}
+.act.up{color:var(--kick)}.act.down{color:var(--yt)}.act.tom{color:var(--tomato)}.act.rep{color:var(--accent);font-weight:700}
+.replies{margin:10px 0 0 clamp(12px,4vw,28px);border-left:2px solid #222;padding-left:14px;display:none}.replies.open{display:block}
+.reply{background:var(--card);border:1px solid #2a2a3a;border-radius:14px;padding:14px;margin-top:10px}
+.reply .name{color:#aaa}
+.rbox{display:none;margin-top:14px;padding:14px;background:rgba(0,0,0,.4);border-radius:12px;border:1px dashed #444}.rbox.open{display:block}
+.poll{margin:12px 0;background:rgba(0,0,0,.3);padding:14px;border-radius:12px;border:1px solid var(--line)}
+.poll-q{font-weight:700;margin-bottom:10px;color:var(--accent);font-size:.95rem;word-break:break-word}
+.opt{display:block;width:100%;text-align:left;position:relative;overflow:hidden;background:rgba(255,255,255,.05);border:1px solid #333;padding:10px;border-radius:8px;margin-bottom:8px;cursor:pointer}
+.opt:hover{border-color:var(--u)}.opt.mine{border-color:var(--u)}
+.bar{position:absolute;inset:0 auto 0 0;background:var(--u);opacity:.22;transition:width .5s}
+.opt-t{position:relative;display:flex;justify-content:space-between;gap:8px;font-size:.88rem}
+.poll-total{font-size:.7rem;color:#888;text-align:right}
+.hl{animation:hl 1.5s ease-out}@keyframes hl{50%{box-shadow:0 0 30px var(--u);transform:scale(1.02)}}
+.none{color:var(--muted);text-align:center;padding:30px 0}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,30px);background:#1c1c2c;border:1px solid var(--accent);padding:11px 20px;border-radius:12px;font-size:.85rem;opacity:0;pointer-events:none;transition:.3s;z-index:3000;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.mh h3{margin:0}
+.x{background:none;border:0;color:#888;font-size:1.1rem;cursor:pointer;padding:4px 8px;border-radius:8px}.x:hover{color:#fff;background:rgba(255,255,255,.08)}
+.lbl{display:block;font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin:8px 0 6px}
+.orow{display:flex;gap:8px;align-items:center;margin-bottom:8px}.orow input{margin:0}
+.badge{width:28px;height:28px;border-radius:8px;background:var(--accent);display:grid;place-items:center;font-weight:800;font-size:.8rem;flex:none}
+.del{background:none;border:0;color:#777;cursor:pointer;font-size:1rem;padding:4px 6px;border-radius:6px}.del:hover{color:var(--yt)}
+.opt.lead .bar{opacity:.4}.opt small{opacity:.6;font-weight:400}
+.poll-btn.emo{background:#2a2a3a}
+.emoji-pop{position:fixed;z-index:2500;width:290px;max-height:220px;overflow-y:auto;background:#11111c;border:1px solid var(--accent);border-radius:14px;padding:8px;display:none;grid-template-columns:repeat(7,1fr);gap:2px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.emoji-pop.open{display:grid}
+.emoji-pop button{background:none;border:0;font-size:1.4rem;padding:5px;border-radius:8px;cursor:pointer}.emoji-pop button:hover{background:rgba(255,255,255,.12)}
+#mascot{position:fixed;right:18px;bottom:18px;width:clamp(70px,18vw,110px);z-index:900;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6));animation:bob 3s ease-in-out infinite}
+#mascot img{width:100%;display:block;pointer-events:none;-webkit-user-drag:none}
+@keyframes bob{50%{transform:translateY(-5px)}}
+#mascot.hop{animation:hop .45s}@keyframes hop{30%{transform:translateY(-20px) rotate(-6deg)}60%{transform:translateY(0) rotate(5deg)}}
+#mascot.grab{cursor:grabbing;animation:wobble .3s ease-in-out infinite alternate}@keyframes wobble{from{transform:rotate(-10deg) scale(1.1)}to{transform:rotate(10deg) scale(1.1)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<button class="menu-toggle" id="menuBtn" aria-label="Abrir ranking"><span></span><span></span><span></span></button>
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-label="Ranking">
+  <h2>RANKING</h2>
+  <div class="box"><h3>Mejores 👍</h3><div id="top-likes"></div></div>
+  <div class="box"><h3>Peores 💀</h3><div id="top-dislikes"></div></div>
+  <div class="box"><h3>Tomateadas 🍅</h3><div id="top-tomates"></div></div>
+</aside>
+
+<div class="modal" id="pollModal" role="dialog" aria-modal="true" aria-label="Crear encuesta">
+  <div class="modal-box">
+    <div class="mh"><h3>📊 Nueva encuesta</h3><button class="x" id="pollX" type="button" aria-label="Cerrar">✕</button></div>
+    <label class="lbl" for="pollUser">Tu nick</label>
+    <input id="pollUser" placeholder="Anónimo" maxlength="24" autocomplete="off">
+    <label class="lbl" for="pollTheme">Pregunta</label>
+    <input id="pollTheme" placeholder="¿Qué quieres preguntar?" maxlength="100" autocomplete="off">
+    <div class="count"><span id="pcnt">0</span>/100</div>
+    <span class="lbl">Opciones (2 a 4)</span>
+    <div id="pollOpts"></div>
+    <button class="add-opt" id="addOpt" type="button">+ Añadir opción</button>
+    <div class="row">
+      <button class="btn sec" id="pollCancel" type="button">Cancelar</button>
+      <button class="btn pri" id="pollSend" type="button">Publicar encuesta</button>
+    </div>
+  </div>
+</div>
+
+<main class="container">
+  <header>
+    <h1 class="logo">NALA VOID</h1>
+    <p class="tag">FAN PAGE · COMUNIDAD</p>
+    <span class="status"><i class="dot" id="dot"></i><span id="statusTxt">Conectando…</span></span>
+    <nav class="social">
+      <a class="k" href="https://kick.com/luisardito" target="_blank" rel="noopener noreferrer">Kick</a>
+      <a class="y" href="https://www.youtube.com/@Luisarditoprime" target="_blank" rel="noopener noreferrer">YouTube</a>
+      <a class="i" href="https://www.instagram.com/luisarditooo" target="_blank" rel="noopener noreferrer">Instagram</a>
+    </nav>
+  </header>
+
+  <section class="input-card">
+    <input id="username" placeholder="Nickname..." maxlength="24" autocomplete="nickname">
+    <textarea id="commentText" rows="3" maxlength="500" placeholder="Comenta algo papu... (Ctrl+Enter para enviar)"></textarea>
+    <div class="count"><span id="cnt">0</span>/500</div>
+    <div class="row">
+      <button class="poll-btn" id="pollOpen" type="button" title="Crear encuesta" aria-label="Crear encuesta">📊</button>
+      <button class="poll-btn emo" type="button" data-a="emoji" data-target="commentText" title="Emojis" aria-label="Emojis">😊</button>
+      <button class="btn" id="sendBtn" type="button">Publica tu webada</button>
+    </div>
+  </section>
+
+  <section id="list" style="width:100%"><p class="none">Cargando comentarios…</p></section>
+</main>
+<div class="emoji-pop" id="emojiPop" role="listbox" aria-label="Emojis"></div>
+<div id="mascot" role="img" aria-label="Mascota Nala, arrástrala"><img id="mImg" src="nala_1.png" alt="" draggable="false"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyD3eXkFJHg7YbPUR5xsdU8JUooG-r1-zPg",
+  authDomain:"q-opinas-de-luis.firebaseapp.com",
+  databaseURL:"https://q-opinas-de-luis-default-rtdb.firebaseio.com",
+  projectId:"q-opinas-de-luis"
+});
+const db=firebase.database(), ref=db.ref('comentarios');
+
+const $=id=>document.getElementById(id);
+const COLORS=['#00f2fe','#4facfe','#8b6dff','#f5576c','#43e97b','#fe019a','#00ffcc','#ffffff'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean=(s,n)=>String(s??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').trim().slice(0,n);
+const num=n=>Math.max(0,Number(n)||0);
+const colorOf=c=>COLORS.includes(c)?c:'#ffffff';
+const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+
+let toastT;
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),2800)}
+function ago(f){const d=Math.floor((Date.now()-num(f))/1000);if(d<60)return'ahora';if(d<3600)return'hace '+Math.floor(d/60)+'m';if(d<86400)return'hace '+Math.floor(d/3600)+'h';return'hace '+Math.floor(d/86400)+'d'}
+
+/* Anti-spam del lado del cliente (la protección real va en las reglas de Firebase) */
+const COOLDOWN=8000;
+function canPost(){const w=COOLDOWN-(Date.now()-num(ls.get('lastPost')));if(w>0){toast('Espera '+Math.ceil(w/1000)+'s para volver a publicar');return false}return true}
+
+$('username').value=ls.get('nick')||'';
+$('commentText').addEventListener('input',e=>$('cnt').textContent=e.target.value.length);
+$('commentText').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))addComment(null)});
+
+function post(data){
+  ls.set('lastPost',Date.now());
+  return ref.push({parentId:null,mensaje:'',encuesta:null,likes:0,dislikes:0,tomates:0,color:COLORS[Math.floor(Math.random()*COLORS.length)],fecha:firebase.database.ServerValue.TIMESTAMP,...data})
+    .catch(()=>toast('No se pudo enviar. Intenta de nuevo.'));
+}
+
+function addComment(parentId){
+  const uEl=parentId?$('user-'+parentId):$('username'), tEl=parentId?$('text-'+parentId):$('commentText');
+  const autor=clean(uEl.value,24)||'Anónimo', mensaje=clean(tEl.value,500);
+  if(!mensaje){toast('Escribe algo primero');return}
+  if(!canPost())return;
+  ls.set('nick',autor==='Anónimo'?'':autor);
+  post({autor,mensaje,parentId:parentId||null});
+  tEl.value='';grow(tEl);
+  if(parentId){ui.boxes.delete(parentId);ui.replies.add(parentId);render()}else $('cnt').textContent='0';
+}
+$('sendBtn').onclick=()=>addComment(null);
+
+/* Encuesta */
+const LET='ABCD';
+function refreshOpts(){
+  const rows=[...$('pollOpts').children];
+  rows.forEach((r,i)=>{r.querySelector('.badge').textContent=LET[i];r.querySelector('input').placeholder='Opción '+LET[i];r.querySelector('.del').style.visibility=rows.length>2?'visible':'hidden'});
+  $('addOpt').style.display=rows.length>=4?'none':'';
+}
+function addOpt(focus){
+  const c=$('pollOpts');if(c.children.length>=4)return;
+  const r=document.createElement('div');r.className='orow';
+  r.innerHTML='<span class="badge"></span><input class="p-opt" maxlength="40" autocomplete="off"><button type="button" class="del" aria-label="Quitar opción">✕</button>';
+  c.appendChild(r);refreshOpts();if(focus)r.querySelector('input').focus();
+}
+$('pollOpts').addEventListener('click',e=>{const d=e.target.closest('.del');if(d&&$('pollOpts').children.length>2){d.parentElement.remove();refreshOpts()}});
+$('pollOpts').addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;e.preventDefault();
+  const ins=[...document.querySelectorAll('.p-opt')],i=ins.indexOf(e.target);
+  if(i<ins.length-1)ins[i+1].focus();else if(ins.length<4&&e.target.value.trim())addOpt(true);else $('pollSend').click();
+});
+$('pollTheme').addEventListener('input',e=>$('pcnt').textContent=e.target.value.length);
+function resetPoll(){$('pollOpts').innerHTML='';addOpt();addOpt();$('pollTheme').value='';$('pcnt').textContent='0'}
+function openPoll(){if(!$('pollUser').value)$('pollUser').value=$('username').value.trim();$('pollModal').classList.add('open');$('pollTheme').focus()}
+function closePoll(){$('pollModal').classList.remove('open')}
+$('pollOpen').onclick=openPoll;$('pollCancel').onclick=closePoll;$('pollX').onclick=closePoll;$('addOpt').onclick=()=>addOpt(true);
+$('pollModal').addEventListener('click',e=>{if(e.target===$('pollModal'))closePoll()});
+$('pollSend').onclick=()=>{
+  const pregunta=clean($('pollTheme').value,100);
+  if(!pregunta){toast('Escribe la pregunta de la encuesta');$('pollTheme').focus();return}
+  const opciones={};let i=0;
+  document.querySelectorAll('.p-opt').forEach(el=>{const t=clean(el.value,40);if(t)opciones['opt_'+(i++)]={texto:t,votos:0}});
+  if(i<2){toast('La encuesta necesita al menos 2 opciones');return}
+  if(!canPost())return;
+  post({autor:clean($('pollUser').value,24)||'Anónimo',encuesta:{pregunta,opciones}});
+  closePoll();resetPoll();
+};
+resetPoll();
+
+/* Votos */
+function bump(path,d){return db.ref(path).transaction(v=>Math.max(0,(Number(v)||0)+d))}
+function handleVote(id,t){
+  if(!['likes','dislikes','tomates'].includes(t))return;
+  const mine=ls.get('v_'+id);
+  if(mine===t){bump(`comentarios/${id}/${t}`,-1);ls.del('v_'+id)}
+  else{if(mine)bump(`comentarios/${id}/${mine}`,-1);bump(`comentarios/${id}/${t}`,1);ls.set('v_'+id,t)}
+}
+function votePoll(id,key){
+  if(!/^opt_[0-3]$/.test(key))return;
+  if(ls.get('pv_'+id)){toast('Ya votaste en esta encuesta');return}
+  db.ref(`comentarios/${id}/encuesta/opciones/${key}/votos`).transaction(v=>(Number(v)||0)+1);
+  ls.set('pv_'+id,key);
+}
+
+/* Render */
+const ui={replies:new Set(),boxes:new Set()};
+let DATA=[];
+
+function pollHtml(p){
+  const o=p.encuesta?.opciones;if(!o||typeof o!=='object')return'';
+  const keys=Object.keys(o).filter(k=>/^opt_[0-3]$/.test(k));
+  const total=keys.reduce((a,k)=>a+num(o[k]?.votos),0), mine=ls.get('pv_'+p.id), max=Math.max(0,...keys.map(k=>num(o[k]?.votos)));
+  return`<div class="poll"><div class="poll-q">${esc(clean(p.encuesta.pregunta,100))}</div>`+keys.map(k=>{
+    const v=num(o[k].votos),pc=total?Math.round(v/total*100):0;
+    return`<button class="opt ${mine===k?'mine':''} ${max>0&&v===max?'lead':''}" data-a="poll" data-id="${esc(p.id)}" data-k="${k}"><span class="bar" style="width:${pc}%"></span><span class="opt-t"><span>${esc(clean(o[k].texto,40))}</span><b>${mine===k?'✓ ':''}${pc}% <small>(${v})</small></b></span></button>`}).join('')+`<div class="poll-total">${total} voto${total===1?'':'s'}</div></div>`;
+}
+
+function render(){
+  const list=$('list');
+  const drafts={};list.querySelectorAll('input,textarea').forEach(el=>{if(el.id&&el.value)drafts[el.id]=el.value});
+  const focused=document.activeElement&&list.contains(document.activeElement)?document.activeElement.id:null;
+  const posts=DATA.filter(d=>!d.parentId).reverse();
+  if(!posts.length){list.innerHTML='<p class="none">Aún no hay comentarios. ¡Sé el primero! 👻</p>'}
+  else list.innerHTML=posts.map(p=>{
+    const rs=DATA.filter(d=>d.parentId===p.id),my=ls.get('v_'+p.id),id=esc(p.id);
+    return`<article class="thread"><div class="msg" id="msg-${id}" style="--u:${colorOf(p.color)}">
+      <div class="head"><span class="name">${esc(clean(p.autor,24))}</span><span class="time">${ago(p.fecha)}</span></div>
+      ${p.mensaje?`<div class="text">${esc(clean(p.mensaje,500))}</div>`:''}${pollHtml(p)}
+      <div class="actions">
+        <button class="act ${my==='likes'?'up':''}" data-a="vote" data-id="${id}" data-t="likes">👍 ${num(p.likes)}</button>
+        <button class="act ${my==='dislikes'?'down':''}" data-a="vote" data-id="${id}" data-t="dislikes">👎 ${num(p.dislikes)}</button>
+        <button class="act ${my==='tomates'?'tom':''}" data-a="vote" data-id="${id}" data-t="tomates">🍅 ${num(p.tomates)}</button>
+        <button class="act rep" data-a="box" data-id="${id}">💬 Responder</button>
+        ${rs.length?`<button class="act rep" data-a="replies" data-id="${id}">👁 Ver ${rs.length}</button>`:''}
+      </div>
+      <div class="rbox ${ui.boxes.has(p.id)?'open':''}" id="box-${id}">
+        <input id="user-${id}" placeholder="Tu nick..." maxlength="24" value="${esc(ls.get('nick')||'')}">
+        <textarea id="text-${id}" rows="2" maxlength="500" placeholder="Tu respuesta..."></textarea>
+        <div class="row"><button class="poll-btn emo" type="button" data-a="emoji" data-target="text-${id}" aria-label="Emojis">😊</button><button class="btn" data-a="reply" data-id="${id}">Enviar respuesta</button></div>
+      </div></div>
+      <div class="replies ${ui.replies.has(p.id)?'open':''}" id="replies-${id}">${rs.map(r=>`<div class="reply"><div class="head"><span class="name">${esc(clean(r.autor,24))}</span><span class="time">${ago(r.fecha)}</span></div><div class="text">${esc(clean(r.mensaje,500))}</div></div>`).join('')}</div>
+    </article>`}).join('');
+  Object.entries(drafts).forEach(([k,v])=>{const el=$(k);if(el){el.value=v;if(el.tagName==='TEXTAREA')grow(el)}});
+  if(focused&&$(focused))$(focused).focus();
+  renderTop('top-likes','likes','👍');renderTop('top-dislikes','dislikes','💀');renderTop('top-tomates','tomates','🍅');
+}
+
+function renderTop(elId,field,icon){
+  const c=$(elId);c.innerHTML='';
+  const f=DATA.filter(m=>num(m[field])>=1).sort((a,b)=>num(b[field])-num(a[field])).slice(0,3);
+  if(!f.length){c.innerHTML='<p class="empty-top">Aún nada…</p>';return}
+  f.forEach(m=>{
+    const b=document.createElement('button');b.className='top-item';b.style.setProperty('--c',colorOf(m.color));
+    const t=m.mensaje?clean(m.mensaje,18)+(m.mensaje.length>18?'…':''):'Encuesta';
+    b.textContent=`${icon} ${clean(m.autor,24)}: ${t}`;
+    b.onclick=()=>{const t=$('msg-'+m.id);if(!t)return;toggleMenu(false);t.scrollIntoView({behavior:'smooth',block:'center'});t.classList.add('hl');setTimeout(()=>t.classList.remove('hl'),1600)};
+    c.appendChild(b);
+  });
+}
+
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const id=b.dataset.id,a=b.dataset.a;
+  if(a==='vote')handleVote(id,b.dataset.t);
+  else if(a==='poll')votePoll(id,b.dataset.k);
+  else if(a==='box'){ui.boxes.has(id)?ui.boxes.delete(id):ui.boxes.add(id);$('box-'+id).classList.toggle('open')}
+  else if(a==='replies'){ui.replies.has(id)?ui.replies.delete(id):ui.replies.add(id);$('replies-'+id).classList.toggle('open')}
+  else if(a==='reply')addComment(id);
+});
+
+function toggleMenu(force){
+  const on=typeof force==='boolean'?force:!$('drawer').classList.contains('active');
+  $('drawer').classList.toggle('active',on);$('overlay').classList.toggle('active',on);
+}
+$('menuBtn').onclick=()=>toggleMenu();$('overlay').onclick=()=>toggleMenu(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){toggleMenu(false);closePoll()}});
+
+ref.limitToLast(300).on('value',snap=>{
+  DATA=[];snap.forEach(c=>{const d=c.val();if(d&&typeof d==='object'){d.id=c.key;DATA.push(d)}});
+  render();
+},()=>{$('list').innerHTML='<p class="none">No se pudieron cargar los comentarios. Recarga la página.</p>'});
+
+db.ref('.info/connected').on('value',s=>{const on=s.val()===true;$('dot').classList.toggle('on',on);$('statusTxt').textContent=on?'En línea':'Reconectando…'});
+setInterval(()=>{if(DATA.length&&!document.activeElement?.closest('.rbox'))render()},60000);
+
+/* Auto-altura de las cajas de texto (con tope) */
+function grow(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,200)+'px'}
+document.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')grow(e.target)});
+
+/* Emojis */
+const EMOJIS='😀 😁 😂 🤣 😊 😍 😘 😎 🤔 😅 😭 😡 🥺 😴 🤯 😱 🥳 🤡 💀 👻 👽 🤖 🎃 😈 👍 👎 👏 🙌 🙏 💪 👀 🔥 ✨ ⭐ 💜 ❤️ 💔 💯 🎮 🍅 🍕 🍔 🎉 🎁 🌙 ☠️ 🩸 🕯️ 🔪 🚪 🗿 🐱 🐶 🦊 🐸 🌀 ⚡ 💥 🎵 😏 🙄 😬 🤝 🫡 🤪 😤 🥵 🥶'.split(' ');
+const pop=$('emojiPop');let emoTarget=null;
+EMOJIS.forEach(e=>{const b=document.createElement('button');b.type='button';b.textContent=e;b.dataset.e=e;pop.appendChild(b)});
+const closeEmoji=()=>{pop.classList.remove('open');emoTarget=null};
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-a="emoji"]'),pick=ev.target.closest('#emojiPop button');
+  if(pick){
+    const el=$(emoTarget);if(!el)return closeEmoji();
+    const s=el.selectionStart??el.value.length,e=el.selectionEnd??s,em=pick.dataset.e;
+    if(el.value.length-(e-s)+em.length>el.maxLength)return toast('Límite de caracteres alcanzado');
+    el.value=el.value.slice(0,s)+em+el.value.slice(e);el.focus();el.setSelectionRange(s+em.length,s+em.length);
+    el.dispatchEvent(new Event('input',{bubbles:true}));return;
+  }
+  if(t){
+    if(pop.classList.contains('open')&&emoTarget===t.dataset.target)return closeEmoji();
+    emoTarget=t.dataset.target;const r=t.getBoundingClientRect();
+    pop.style.left=Math.min(Math.max(8,r.left),innerWidth-298)+'px';
+    pop.style.top=(r.top-228>8?r.top-228:r.bottom+8)+'px';
+    pop.classList.add('open');return;
+  }
+  if(!ev.target.closest('#emojiPop'))closeEmoji();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeEmoji()});
+addEventListener('scroll',closeEmoji,{passive:true});
+
+/* Mascota arrastrable */
+(()=>{
+  const m=$('mascot'),img=$('mImg'),A='nala_1.png',B='nala_2.png';
+  let okB=false;const pre=new Image();pre.onload=()=>okB=true;pre.src=B;
+  img.onerror=()=>{m.textContent='👻';m.style.fontSize='56px';m.style.width='auto'};
+  let drag=false,moved=0,ox=0,oy=0,sx=0,sy=0,sw=null,alt=false;
+  const setImg=b=>{if(okB&&img.isConnected)img.src=b?B:A};
+  function place(x,y){
+    const w=m.offsetWidth,h=m.offsetHeight;
+    x=Math.min(Math.max(0,x),Math.max(0,innerWidth-w));y=Math.min(Math.max(0,y),Math.max(0,innerHeight-h));
+    m.style.left=x+'px';m.style.top=y+'px';m.style.right='auto';m.style.bottom='auto';
+  }
+  function restore(){
+    try{const p=JSON.parse(ls.get('mpos')||'null');if(p&&isFinite(p.x)&&isFinite(p.y))place(p.x*(innerWidth-m.offsetWidth),p.y*(innerHeight-m.offsetHeight))}catch{}
+  }
+  m.addEventListener('pointerdown',e=>{
+    e.preventDefault();m.setPointerCapture(e.pointerId);
+    const r=m.getBoundingClientRect();ox=e.clientX-r.left;oy=e.clientY-r.top;sx=e.clientX;sy=e.clientY;moved=0;drag=true;
+    m.classList.remove('hop');m.classList.add('grab');alt=true;setImg(true);
+    sw=setInterval(()=>{alt=!alt;setImg(alt)},230);
+  });
+  m.addEventListener('pointermove',e=>{if(!drag)return;moved=Math.max(moved,Math.hypot(e.clientX-sx,e.clientY-sy));if(moved>=4)place(e.clientX-ox,e.clientY-oy)});
+  const end=()=>{
+    if(!drag)return;drag=false;clearInterval(sw);m.classList.remove('grab');setImg(false);
+    if(moved<5){void m.offsetWidth;m.classList.add('hop')}
+    else{const r=m.getBoundingClientRect();ls.set('mpos',JSON.stringify({x:r.left/Math.max(1,innerWidth-r.width),y:r.top/Math.max(1,innerHeight-r.height)}))}
+  };
+  m.addEventListener('pointerup',end);m.addEventListener('pointercancel',end);
+  m.addEventListener('animationend',()=>m.classList.remove('hop'));
+  img.addEventListener('load',restore,{once:true});addEventListener('resize',restore);restore();
+})();
+</script>
+</body>
+</html>
