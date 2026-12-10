@@ -169,6 +169,18 @@ input:focus,textarea:focus{border-color:var(--accent);outline:0}
 .pavrow{display:flex;align-items:center;gap:14px}.pavrow .btn{flex:none;padding:10px 14px}.pbtns{display:flex;gap:8px;flex-wrap:wrap}
 .cav{width:22px;height:22px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,.7);vertical-align:middle;margin-right:6px;background:#222}
 .av,.meAv{background-size:cover;background-position:center}.meAv{display:inline-block;width:22px;height:22px;border-radius:50%;vertical-align:middle;margin-right:6px;border:1px solid #555;background-color:var(--accent)}
+button{transition:transform .12s,filter .15s,background .15s,box-shadow .15s,border-color .15s}
+button:not(:disabled):active{transform:translateY(1px) scale(.98)}
+.btn{box-shadow:0 2px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3)}.btn:hover{filter:brightness(1.1)}.btn.pri{background:var(--tg);text-shadow:0 1px 2px rgba(0,0,0,.5)}.btn.sec:hover{background:#34344a}
+.act{padding:4px 10px;border-radius:99px;transition:background .15s,color .15s}.act:hover{background:rgba(255,255,255,.08)}
+.poll-btn:hover{filter:brightness(1.15);transform:translateY(-1px)}.tb:hover{background:rgba(255,255,255,.2)}.start:hover{filter:brightness(1.1)}
+.input-card:focus-within{box-shadow:0 0 0 2px var(--accent),0 8px 24px rgba(0,0,0,.45)}.count.warn{color:#ff8a6b}
+.mutebar{width:100%;background:rgba(255,59,59,.15);border:1px solid #ff6b6b;border-radius:12px;padding:10px 14px;margin:0 0 16px;font-size:.85rem;color:#ffd0d0}.mutebar[hidden]{display:none}
+.tile{transition:background .15s,border-color .15s}.gbtn:hover:not(:disabled){filter:brightness(1.1)}
+.geye{background:rgba(255,255,255,.92);color:#222;border:2px solid #fff;border-radius:6px;padding:0 10px;cursor:pointer;min-height:42px}.geye:hover{background:#fff}
+.ghint{min-height:1.1em;margin:-4px 0 6px;font-size:.78rem;font-weight:700;color:#fff}
+.gstr{height:6px;border-radius:99px;background:rgba(0,0,0,.3);margin:6px 0 8px;overflow:hidden}.gstr[hidden]{display:none}.gstr i{display:block;height:100%;width:0;background:#ff6b6b;transition:width .2s,background .2s}
+.pprev{margin:12px 0 4px;box-shadow:none}.pprev .wb{padding:10px 14px;font-size:.85rem}.cav[hidden]{display:none}
 @media(max-width:640px){.g-mid{grid-template-columns:1fr;gap:20px;align-content:center}.g-brand{text-align:center}.g-line{display:none}.g-side{margin:0 auto}.gform{padding-left:10px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -186,8 +198,10 @@ input:focus,textarea:focus{border-color:var(--accent);outline:0}
         <button class="tile" id="tUp" type="button"><span class="av">+</span><b>Crear cuenta</b></button>
         <div class="gform" id="gform" hidden>
           <input id="gUser" placeholder="Usuario" maxlength="20" autocomplete="username" aria-label="Usuario">
-          <div class="row"><input id="gPass" type="password" placeholder="Contraseña" maxlength="64" aria-label="Contraseña"><button class="gbtn" id="gGo" type="button" aria-label="Entrar">➜</button></div>
+          <p class="ghint" id="gHint"></p>
+          <div class="row"><input id="gPass" type="password" placeholder="Contraseña" maxlength="64" aria-label="Contraseña"><button class="geye" id="gEye" type="button" aria-label="Mostrar contraseña">👁</button><button class="gbtn" id="gGo" type="button" aria-label="Entrar">➜</button></div>
           <input id="gPass2" type="password" placeholder="Repite la contraseña" maxlength="64" autocomplete="new-password" aria-label="Repite la contraseña" style="margin-top:8px" hidden>
+          <div class="gstr" id="gStr" hidden><i></i></div>
         </div>
       </div>
       <p class="gerr" id="gErr" role="alert"></p>
@@ -200,6 +214,7 @@ input:focus,textarea:focus{border-color:var(--accent);outline:0}
     <div class="mh"><h3>👤 Mi perfil</h3><button class="x" id="profX" type="button" aria-label="Cerrar">✕</button></div>
     <div class="pavrow"><span class="pav" id="pAv"></span><div class="pbtns"><button class="btn sec" id="pPick" type="button">Subir foto</button><button class="btn sec" id="pDel" type="button">Quitar</button></div></div>
     <input type="file" id="pFile" accept="image/*" hidden>
+    <div class="win pprev" id="pPrev" style="--u:#8b6dff"><div class="tbar"><span class="name"><img class="cav" id="pPrevImg" alt="" hidden><span id="pPrevName"></span></span><span class="tr"><span class="time">ahora</span></span></div><div class="wb">¡Así se verán tus mensajes!</div></div>
     <span class="lbl">Color de tu perfil y del inicio de sesión</span>
     <div class="dots" id="pDots"></div>
     <div class="row"><button class="btn pri" id="pSave" type="button">Guardar</button></div>
@@ -242,6 +257,7 @@ input:focus,textarea:focus{border-color:var(--accent);outline:0}
     </nav>
   </header>
 
+  <div class="mutebar" id="muteBar" hidden></div>
   <div class="view" id="view-comentarios">
   <section class="win input-card"><div class="tbar"><span>✎ Nuevo mensaje</span></div><div class="wb">
     <p class="as">Publicas como <b class="meN"></b></p>
@@ -305,7 +321,7 @@ const db=app.database(), auth=app.auth(), ref=db.ref('comentarios');
 
 const $=id=>document.getElementById(id);
 let ME=null;
-const COLORS=['#00f2fe','#4facfe','#8b6dff','#f5576c','#43e97b','#fe019a','#00ffcc','#ffffff'];
+const COLORS=['#00f2fe','#4facfe','#8b6dff','#f5576c','#43e97b','#fe019a','#00ffcc','#ffffff','#ff6b4d','#ff9f43','#ffd54a','#c77dff'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clean=(s,n)=>String(s??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').trim().slice(0,n);
 const num=n=>Math.max(0,Number(n)||0);
@@ -318,9 +334,16 @@ function ago(f){const d=Math.floor((Date.now()-num(f))/1000);if(d<60)return'ahor
 
 /* Anti-spam del lado del cliente (la protección real va en las reglas de Firebase) */
 const COOLDOWN=8000;
-function canPost(){const w=COOLDOWN-(Date.now()-num(ls.get('lastPost')));if(w>0){toast('Espera '+Math.ceil(w/1000)+'s para volver a publicar');return false}return true}
+let MUTE=null,muteT=0;
+function muted(){if(MUTE&&MUTE.hasta>Date.now()){toast('Estás silenciado hasta '+new Date(MUTE.hasta).toLocaleString()+(MUTE.motivo?'. Motivo: '+MUTE.motivo:''));return true}return false}
+function paintMute(){
+  clearTimeout(muteT);const b=$('muteBar');
+  if(MUTE&&MUTE.hasta>Date.now()){b.hidden=false;b.innerHTML='⏱ Estás silenciado hasta <b>'+esc(new Date(MUTE.hasta).toLocaleString())+'</b>. No puedes publicar, dibujar ni votar.'+(MUTE.motivo?'<br>Motivo: '+esc(MUTE.motivo):'');muteT=setTimeout(paintMute,Math.min(2147483000,MUTE.hasta-Date.now()+500))}
+  else b.hidden=true;
+}
+function canPost(){if(muted())return false;const w=COOLDOWN-(Date.now()-num(ls.get('lastPost')));if(w>0){toast('Espera '+Math.ceil(w/1000)+'s para volver a publicar');return false}return true}
 
-$('commentText').addEventListener('input',e=>$('cnt').textContent=e.target.value.length);
+$('commentText').addEventListener('input',e=>{const n=e.target.value.length;$('cnt').textContent=n;$('cnt').parentElement.classList.toggle('warn',n>450)});
 $('commentText').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))addComment(null)});
 
 function post(data){
@@ -380,6 +403,7 @@ resetPoll();
 /* Votos */
 function bump(path,d){return db.ref(path).transaction(v=>Math.max(0,(Number(v)||0)+d))}
 function handleVote(id,t){
+  if(muted())return;
   if(!['likes','dislikes','tomates'].includes(t))return;
   const mine=ls.get('v_'+id);
   if(mine===t){ls.del('v_'+id);bump(`comentarios/${id}/${t}`,-1)}
@@ -387,6 +411,7 @@ function handleVote(id,t){
   render();
 }
 function votePoll(id,key){
+  if(muted())return;
   if(!/^opt_[0-3]$/.test(key))return;
   if(ls.get('pv_'+id)){toast('Ya votaste en esta encuesta');return}
   ls.set('pv_'+id,key);
@@ -728,6 +753,7 @@ const tick=()=>$('clock').textContent=new Date().toLocaleTimeString([],{hour:'2-
   });
   
   $('dSend').onclick=()=>{
+    if(muted())return;
     if(!dirty)return toast('Dibuja algo primero 🎨');
     if(Date.now()-num(ls.get('lastDraw'))<30000)return toast('Espera un poco antes de enviar otro dibujo');
     let img=cv.toDataURL('image/png');
@@ -764,6 +790,7 @@ db.ref('dibujos').limitToLast(30).on('value',s=>{
 }
 setInterval(()=>{if(!$('view-galeria').hidden)renderGal()},60000);
 function toggleStar(id){
+  if(muted())return;
   const k='st_'+id,on=!ls.get(k);on?ls.set(k,'1'):ls.del(k);
   db.ref(`dibujos/${id}/estrellas`).transaction(v=>Math.max(0,(Number(v)||0)+(on?1:-1)));renderGal();
 }
@@ -799,7 +826,7 @@ $('lbDl').onclick=()=>{
   document.body.appendChild(a);a.click();a.remove();
 };
 /* Temas y perfil */
-const THEMES={'#8b6dff':['#5a3fd6','#4a32bd','#8b6dff'],'#4facfe':['#1f5fbf','#17489a','#3a8bf0'],'#00ffcc':['#0e8f7a','#0a6e5f','#00b894'],'#43e97b':['#1f9d4a','#17783a','#27ae60'],'#f5576c':['#c23049','#982238','#f5576c'],'#fe019a':['#b0006d','#860053','#fe019a'],'#00f2fe':['#0a8fa0','#07707d','#00a8c8'],'#ffffff':['#3a3a52','#26263a','#7a7fa8']};
+const THEMES={'#8b6dff':['#5a3fd6','#4a32bd','#8b6dff','Violeta'],'#c77dff':['#8a3fd1','#6e2fa8','#c77dff','Lila'],'#fe019a':['#b0006d','#860053','#fe019a','Rosa'],'#f5576c':['#c23049','#982238','#f5576c','Coral'],'#ff6b4d':['#c23d22','#983019','#ff6b4d','Tomate'],'#ff9f43':['#c2661a','#9a4f12','#ff9f43','Naranja'],'#ffd54a':['#a88a00','#7f6a00','#e0b400','Dorado'],'#43e97b':['#1f9d4a','#17783a','#27ae60','Menta'],'#00ffcc':['#0e8f7a','#0a6e5f','#00b894','Turquesa'],'#00f2fe':['#0a8fa0','#07707d','#00a8c8','Cian'],'#4facfe':['#1f5fbf','#17489a','#3a8bf0','Océano'],'#ffffff':['#3a3a52','#26263a','#7a7fa8','Noche']};
 const FOTO_RE=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
 const okFoto=s=>typeof s==='string'&&s.length<=6000&&FOTO_RE.test(s)?s:'';
 let temaSel='#8b6dff';
@@ -810,17 +837,18 @@ function applyTheme(acc){
   ls.set('tema',acc);document.querySelectorAll('.dots button').forEach(d=>d.classList.toggle('on',d.dataset.c===acc));
 }
 ['gDots','pDots'].forEach(id=>{
-  Object.keys(THEMES).forEach(c=>{const b=document.createElement('button');b.type='button';b.dataset.c=c;b.style.background=THEMES[c][2];b.title='Color';b.onclick=()=>applyTheme(c);$(id).appendChild(b)});
+  Object.keys(THEMES).forEach(c=>{const b=document.createElement('button');b.type='button';b.dataset.c=c;b.style.background=THEMES[c][2];b.title=THEMES[c][3];b.setAttribute('aria-label',THEMES[c][3]);b.onclick=()=>{applyTheme(c);updatePrev()};$(id).appendChild(b)});
 });
 applyTheme(ls.get('tema'));
 const setAv=(el,foto,ini)=>{el.style.backgroundImage=foto?`url("${foto}")`:'';el.textContent=foto?'':(ini||'')[0]||''};
 let fotoSel='';
-function openProf(){if(!ME)return;fotoSel=ME.foto||'';temaSel=ME.tema||temaSel;setAv($('pAv'),fotoSel,ME.nombre);applyTheme(temaSel);$('profModal').classList.add('open')}
-const closeProf=()=>$('profModal').classList.remove('open');
+function openProf(){if(!ME)return;fotoSel=ME.foto||'';temaSel=ME.tema||temaSel;setAv($('pAv'),fotoSel,ME.nombre);applyTheme(temaSel);updatePrev();$('profModal').classList.add('open')}
+const closeProf=()=>{$('profModal').classList.remove('open');if(ME)applyTheme(ME.tema)};
+function updatePrev(){if(!ME)return;$('pPrev').style.setProperty('--u',temaSel);$('pPrevName').textContent=ME.nombre;const i=$('pPrevImg');if(fotoSel){i.src=fotoSel;i.hidden=false}else i.hidden=true}
 ['profBtn','profOpen'].forEach(i=>$(i).onclick=openProf);$('profX').onclick=closeProf;
 $('profModal').addEventListener('click',e=>{if(e.target===$('profModal'))closeProf()});
 $('pPick').onclick=()=>$('pFile').click();
-$('pDel').onclick=()=>{fotoSel='';setAv($('pAv'),'',ME.nombre)};
+$('pDel').onclick=()=>{fotoSel='';setAv($('pAv'),'',ME.nombre);updatePrev()};
 $('pFile').onchange=e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   if(!/^image\//.test(f.type))return toast('Elige una imagen');
@@ -832,7 +860,7 @@ $('pFile').onchange=e=>{
       const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,64,64);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,64,64);
       let q=.8,d=c.toDataURL('image/jpeg',q);while(d.length>5800&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}
       if(d.length>5800)return toast('No se pudo reducir la foto');
-      fotoSel=d;setAv($('pAv'),d,ME.nombre);
+      fotoSel=d;setAv($('pAv'),d,ME.nombre);updatePrev();
     };
     im.onerror=()=>toast('No se pudo leer la imagen');im.src=fr.result;
   };
@@ -859,7 +887,7 @@ let mode='in',busy=false,started=false,banned=false,watching=null;
 LOCK.forEach(e=>e.inert=true);
 const gErr=t=>$('gErr').textContent=t||'';
 function setMode(m,name){
-  mode=m;gErr('');$('gform').hidden=false;$('gPass2').hidden=m!=='up';
+  mode=m;gErr('');gHint('');$('gStr').hidden=m!=='up';$('gform').hidden=false;$('gPass2').hidden=m!=='up';
   $('tIn').classList.toggle('on',m==='in'&&!name);$('tUp').classList.toggle('on',m==='up');$('tLast').classList.toggle('on',!!name);
   $('gUser').value=name||'';$('gUser').hidden=!!name;$('gPass').value=$('gPass2').value='';
   $('gPass').autocomplete=m==='up'?'new-password':'current-password';
@@ -877,7 +905,7 @@ async function submit(){
   if(!NAME_RE.test(clave))return gErr('Usuario: de 3 a 20 letras minúsculas, números o _ (sin espacios ni tildes).');
   if(pass.length<6)return gErr('La contraseña necesita al menos 6 caracteres.');
   if(mode==='up'&&pass!==$('gPass2').value)return gErr('Las contraseñas no coinciden.');
-  busy=true;$('gGo').disabled=true;gErr('');
+  busy=true;$('gGo').disabled=true;$('gGo').textContent='⏳';gErr('');
   try{
     const found=(await db.ref('nombres/'+clave).once('value')).val();
     if(mode==='in'){
@@ -933,9 +961,24 @@ async function submit(){
     else if(c==='PERMISSION_DENIED'||c==='database/permission-denied')gErr('Firebase denegó el acceso a la base de datos. Revisa las reglas de seguridad.');
     else gErr('No se pudo crear la cuenta. Código: '+(c||'desconocido')+'. Revisa la consola para más detalles.');
     console.error('NALA VOID auth/registro:',e);
-  }finally{busy=false;$('gGo').disabled=false}
+  }finally{busy=false;$('gGo').disabled=false;$('gGo').textContent='➜'}
 }
 $('gGo').onclick=submit;
+function gHint(t){$('gHint').textContent=t||''}
+let chkT=0;
+$('gUser').addEventListener('input',()=>{
+  clearTimeout(chkT);gHint('');if(mode!=='up')return;
+  const v=$('gUser').value.trim().toLowerCase();if(!v)return;
+  if(!NAME_RE.test(v))return gHint('3 a 20 caracteres: a-z, 0-9 o _');
+  gHint('Comprobando…');
+  chkT=setTimeout(async()=>{try{const f=(await db.ref('nombres/'+v).once('value')).exists();if(v===$('gUser').value.trim().toLowerCase()&&mode==='up')gHint(f?'❌ Ese usuario ya existe':'✅ Disponible')}catch{gHint('')}},400);
+});
+$('gPass').addEventListener('input',()=>{
+  if(mode!=='up')return;const p=$('gPass').value;
+  let s=0;if(p.length>=6)s++;if(p.length>=10)s++;if(/[A-Z]/.test(p)&&/[a-z]/.test(p))s++;if(/\d/.test(p)&&/[^A-Za-z0-9]/.test(p))s++;
+  const b=$('gStr').firstChild;b.style.width=s*25+'%';b.style.background=['#ff6b6b','#ff6b6b','#ffd54a','#9be564','#43e97b'][s];
+});
+$('gEye').onclick=()=>{const t=$('gPass').type==='password'?'text':'password';$('gPass').type=t;$('gPass2').type=t;$('gEye').textContent=t==='password'?'👁':'🙈'};
 $('gform').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit()}});
 const logout=()=>auth.signOut().then(()=>location.reload());
 $('logout').onclick=logout;$('gOut').onclick=logout;
@@ -953,6 +996,7 @@ async function enter(u){
     const p=(await db.ref('usuarios/'+u.uid).once('value')).val();
     if(!p){await auth.signOut();watching=null;showLogin();gErr('Esta cuenta fue eliminada o no se completó el registro.');return}
     ME={uid:u.uid,nombre:p.nombre,foto:okFoto(p.foto),tema:THEMES[p.tema]?p.tema:'#8b6dff'};
+    db.ref('silenciados/'+u.uid).on('value',s=>{const v=s.val();MUTE=v?{hasta:Number(v.hasta)||0,motivo:String(v.motivo||'').slice(0,100)}:null;paintMute()},()=>{});
     db.ref('baneados/'+u.uid).on('value',s=>{
       if(s.exists())return showBan(s.val());
       if(banned)return location.reload();
