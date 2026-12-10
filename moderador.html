@@ -12,6 +12,7 @@
 main{width:100%;max-width:720px}h1{font-size:1.3rem}h2{font-size:1rem;color:#8b6dff;margin-top:30px}
 .card{background:rgba(16,16,28,.9);border:2px solid #6b4fe0;border-radius:12px;padding:16px;margin-bottom:14px}
 input{width:100%;padding:12px;margin-bottom:10px;border-radius:10px;border:1px solid #2c2c3a;background:#000;color:#fff;font:inherit}
+select{padding:10px;border-radius:8px;background:#000;color:#fff;border:1px solid #2c2c3a;font:inherit}
 button{border:0;border-radius:8px;padding:10px 16px;font-weight:800;cursor:pointer;font:inherit;font-weight:800}
 .go{background:#8b6dff;color:#fff}.ok{background:#43e97b;color:#000}.no{background:#ff3b3b;color:#fff}.sec{background:#2a2a3a;color:#fff}
 .item img{width:100%;max-width:480px;display:block;background:#fff;border-radius:6px;margin:10px 0}
@@ -35,6 +36,12 @@ button{border:0;border-radius:8px;padding:10px 16px;font-weight:800;cursor:point
     <div id="pend"><p class="none">Cargando…</p></div>
     <h2>Publicados</h2>
     <div id="pub"></div>
+    <h2>Limpieza</h2>
+    <div class="card">
+      <p class="meta">Borrar de golpe. No se puede deshacer.</p>
+      <div class="row"><select id="days"><option value="1">1 día</option><option value="3">3 días</option><option value="7" selected>7 días</option><option value="30">30 días</option></select><button class="no" data-w="old" type="button">Borrar comentarios con más de esos días</button></div>
+      <div class="row" style="margin-top:10px"><button class="no" data-w="allc" type="button">Borrar TODOS los comentarios</button><button class="no" data-w="pend" type="button">Vaciar pendientes</button><button class="no" data-w="pub" type="button">Borrar TODOS los dibujos publicados</button></div>
+    </div>
   </section>
 </main>
 <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
@@ -81,9 +88,25 @@ auth.onAuthStateChanged(u=>{
 document.addEventListener('click',e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;const id=b.dataset.id,a=b.dataset.a,d=PEND[id];
   const fail=()=>alert('No se pudo completar la acción.');
-  if(a==='ok'&&d){db.ref().update({['dibujos/'+id]:{autor:d.autor,titulo:d.titulo,img:d.img,fecha:d.fecha},['pendientes/'+id]:null}).catch(fail)}
+  if(a==='ok'&&d){db.ref().update({['dibujos/'+id]:{autor:d.autor,titulo:d.titulo,img:d.img,fecha:d.fecha,aprobado:firebase.database.ServerValue.TIMESTAMP,estrellas:0},['pendientes/'+id]:null}).catch(fail)}
   else if(a==='no'){if(confirm('¿Rechazar y borrar este dibujo?'))db.ref('pendientes/'+id).remove().catch(fail)}
   else if(a==='del'){if(confirm('¿Quitar este dibujo de la galería?'))db.ref('dibujos/'+id).remove().catch(fail)}
+});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-w]');if(!b)return;const w=b.dataset.w;
+  const ask=t=>confirm(t)&&confirm('¿Seguro? Esto no se puede deshacer.');
+  try{
+    if(w==='old'){
+      const days=+$('days').value;if(!ask('¿Borrar los comentarios con más de '+days+' día(s)?'))return;
+      const s=await db.ref('comentarios').once('value'),lim=Date.now()-days*864e5,gone=new Set(),up={};
+      s.forEach(c=>{const d=c.val()||{};if(!d.parentId&&Number(d.fecha)<lim){gone.add(c.key);up['comentarios/'+c.key]=null}});
+      s.forEach(c=>{const d=c.val()||{};if(d.parentId&&(gone.has(d.parentId)||Number(d.fecha)<lim))up['comentarios/'+c.key]=null});
+      const n=Object.keys(up).length;if(n)await db.ref().update(up);alert('Borrados: '+n);
+    }
+    else if(w==='allc'){if(ask('¿Borrar TODOS los comentarios?'))await db.ref('comentarios').remove()}
+    else if(w==='pend'){if(ask('¿Vaciar todos los dibujos pendientes?'))await db.ref('pendientes').remove()}
+    else if(w==='pub'){if(ask('¿Borrar TODOS los dibujos publicados?'))await db.ref('dibujos').remove()}
+  }catch(err){alert('No se pudo completar la acción.')}
 });
 </script>
 </body>
