@@ -17,7 +17,7 @@ button{border:0;border-radius:8px;padding:10px 16px;font-weight:800;cursor:point
 .go{background:#8b6dff;color:#fff}.ok{background:#43e97b;color:#000}.no{background:#ff3b3b;color:#fff}.sec{background:#2a2a3a;color:#fff}
 .item img{width:100%;max-width:480px;display:block;background:#fff;border-radius:6px;margin:10px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap}.meta{font-size:.85rem;color:#aaa}.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-#err{color:#ff6b6b;font-size:.85rem;min-height:1em}.none{color:#777}
+#err{color:#ff6b6b;font-size:.85rem;min-height:1em}.none{color:#777}.list{max-height:420px;overflow-y:auto}.user{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px}.tag{color:#ff6b6b;font-size:.8rem;font-weight:800}
 </style>
 </head>
 <body>
@@ -34,6 +34,11 @@ button{border:0;border-radius:8px;padding:10px 16px;font-weight:800;cursor:point
     <p id="perm" class="meta" style="color:#ff6b6b"></p>
     <h2>Pendientes de revisión (<span id="np">0</span>)</h2>
     <div id="pend"><p class="none">Cargando…</p></div>
+    <h2>Usuarios registrados (<span id="nu">0</span>)</h2>
+    <input id="q" type="search" placeholder="Buscar usuario" maxlength="20" autocomplete="off">
+    <div id="users" class="list"></div>
+    <h2>Baneados · desbanear (<span id="nb">0</span>)</h2>
+    <div id="bans" class="list"></div>
     <h2>Publicados</h2>
     <div id="pub"></div>
     <h2>Limpieza</h2>
@@ -57,7 +62,7 @@ firebase.initializeApp({
 const db=firebase.database(),auth=firebase.auth(),$=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const OK=/^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+\/=]+$/;
-let PEND={};
+let PEND={},USERS={},BANS={},PUB={};
 
 const login=()=>{$('err').textContent='';auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value).catch(()=>$('err').textContent='Correo o contraseña incorrectos')};
 $('go').onclick=login;$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
@@ -65,30 +70,75 @@ $('out').onclick=()=>auth.signOut();
 
 function card(id,d,buttons){
   const img=typeof d.img==='string'&&d.img.length<150000&&OK.test(d.img)?`<img src="${d.img}" alt="">`:'<p class="none">(imagen inválida)</p>';
-  return`<div class="card item"><b>${esc(String(d.titulo||'Sin título').slice(0,40))}</b> <span class="meta">por ${esc(String(d.autor||'').slice(0,24))} · ${new Date(Number(d.fecha)||0).toLocaleString()}</span>${img}<div class="row">${buttons.map(([a,t,c])=>`<button class="${c}" data-a="${a}" data-id="${esc(id)}">${t}</button>`).join('')}</div></div>`;
+  return`<div class="card item"><b>${esc(String(d.titulo||'Sin título').slice(0,40))}</b> <span class="meta">por ${esc(String(d.autor||'').slice(0,24))} · ${new Date(Number(d.fecha)||0).toLocaleString()}</span>${img}<div class="row">${[...buttons,...(d.uid?[['ban','⛔ Banear autor','sec']]:[])].map(([a,t,c])=>`<button class="${c}" data-a="${a}" data-id="${esc(id)}">${t}</button>`).join('')}</div></div>`;
 }
 const perm=()=>$('perm').textContent='Esta cuenta no tiene permiso de moderador (revisa el UID en las reglas).';
 
+const btn=(a,t,c,id)=>`<button class="${c}" data-u="${a}" data-id="${esc(id)}">${t}</button>`;
+function drawUsers(){
+  const q=$('q').value.trim().toLowerCase(),ids=Object.keys(USERS).sort((a,b)=>(USERS[b].creado||0)-(USERS[a].creado||0));
+  const shown=ids.filter(i=>String(USERS[i].clave||'').includes(q));
+  $('nu').textContent=ids.length;$('nb').textContent=Object.keys(BANS).length;
+  $('users').innerHTML=shown.length?shown.map(i=>`<div class="card user"><div><b>${esc(USERS[i].nombre)}</b> ${BANS[i]?'<span class="tag">baneado</span>':''}<div class="meta">desde ${new Date(Number(USERS[i].creado)||0).toLocaleString()}</div></div><div class="row">${BANS[i]?btn('unban','✅ Desbanear','ok',i):btn('ban','⛔ Banear','sec',i)}${btn('kill','🗑 Eliminar','no',i)}</div></div>`).join(''):'<p class="none">No hay usuarios.</p>';
+  const b=Object.keys(BANS);
+  $('bans').innerHTML=b.length?b.map(i=>`<div class="card user"><div><b>${esc(BANS[i].nombre)}</b><div class="meta">${new Date(Number(BANS[i].fecha)||0).toLocaleString()}${BANS[i].motivo?' · '+esc(BANS[i].motivo):''}</div></div>${btn('unban','✅ Desbanear','ok',i)}</div>`).join(''):'<p class="none">Nadie está baneado.</p>';
+}
+$('q').addEventListener('input',drawUsers);
+
+/* Rutas a borrar: todo lo que publicó un usuario (y las respuestas a sus mensajes) */
+async function contentOf(uid){
+  const up={},[c,p,d]=await Promise.all(['comentarios','pendientes','dibujos'].map(n=>db.ref(n).once('value'))),mine=new Set();
+  c.forEach(x=>{if(x.val().uid===uid)mine.add(x.key)});
+  c.forEach(x=>{if(mine.has(x.key)||mine.has(x.val().parentId))up['comentarios/'+x.key]=null});
+  p.forEach(x=>{if(x.val().uid===uid)up['pendientes/'+x.key]=null});
+  d.forEach(x=>{if(x.val().uid===uid)up['dibujos/'+x.key]=null});
+  return up;
+}
+async function ban(uid,nombre){
+  const motivo=prompt('Banear a '+nombre+'. Motivo (lo verá el usuario, puede quedar vacío):','');
+  if(motivo===null)return;
+  const wipe=confirm('¿Borrar también sus comentarios y dibujos?\n\nAceptar: banear y borrar.\nCancelar: solo banear.');
+  const up=wipe?await contentOf(uid):{};
+  up['baneados/'+uid]={nombre,motivo:motivo.trim().slice(0,100),fecha:firebase.database.ServerValue.TIMESTAMP};
+  await db.ref().update(up);
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-u]');if(!b)return;const id=b.dataset.id,a=b.dataset.u,u=USERS[id];
+  try{
+    if(a==='unban'){if(confirm('¿Desbanear? Podrá volver a entrar.'))await db.ref('baneados/'+id).remove()}
+    else if(a==='ban'&&u)await ban(id,u.nombre);
+    else if(a==='kill'&&u){
+      if(!confirm('¿Eliminar la cuenta de '+u.nombre+' y todo lo que publicó? El nombre quedará libre. No se puede deshacer.'))return;
+      const up=await contentOf(id);
+      up['usuarios/'+id]=null;up['nombres/'+u.clave]=null;up['baneados/'+id]=null;up['eliminados/'+id]=true;
+      await db.ref().update(up);
+    }
+  }catch(err){alert('No se pudo completar la acción.')}
+});
+
 auth.onAuthStateChanged(u=>{
   $('login').hidden=!!u;$('panel').hidden=!u;
-  db.ref('pendientes').off();db.ref('dibujos').off();
+  ['pendientes','dibujos','usuarios','baneados'].forEach(p=>db.ref(p).off());
   if(!u){$('pw').value='';return}
   $('who').textContent=u.email;$('perm').textContent='';
+  db.ref('usuarios').on('value',s=>{USERS=s.val()||{};drawUsers()},perm);
+  db.ref('baneados').on('value',s=>{BANS=s.val()||{};drawUsers()},perm);
   db.ref('pendientes').on('value',s=>{
     PEND={};s.forEach(c=>{PEND[c.key]=c.val()});const ids=Object.keys(PEND).reverse();
     $('np').textContent=ids.length;
     $('pend').innerHTML=ids.length?ids.map(i=>card(i,PEND[i],[['ok','✅ Aprobar','ok'],['no','🗑 Rechazar','no']])).join(''):'<p class="none">No hay dibujos pendientes.</p>';
   },perm);
   db.ref('dibujos').limitToLast(60).on('value',s=>{
-    const a=[];s.forEach(c=>{a.push([c.key,c.val()])});a.reverse();
+    const a=[];s.forEach(c=>{a.push([c.key,c.val()])});a.reverse();PUB=Object.fromEntries(a);
     $('pub').innerHTML=a.length?a.map(([i,d])=>card(i,d,[['del','🗑 Quitar de la galería','no']])).join(''):'<p class="none">Aún no hay publicados.</p>';
   },perm);
 });
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;const id=b.dataset.id,a=b.dataset.a,d=PEND[id];
+  if(a==='ban'){const x=d||PUB[id];if(x&&x.uid)ban(x.uid,x.autor).catch(()=>alert('No se pudo completar la acción.'));return}
   const fail=()=>alert('No se pudo completar la acción.');
-  if(a==='ok'&&d){db.ref().update({['dibujos/'+id]:{autor:d.autor,titulo:d.titulo,img:d.img,fecha:d.fecha,aprobado:firebase.database.ServerValue.TIMESTAMP,estrellas:0},['pendientes/'+id]:null}).catch(fail)}
+  if(a==='ok'&&d){db.ref().update({['dibujos/'+id]:{...(d.uid?{uid:d.uid}:{}),autor:d.autor,titulo:d.titulo,img:d.img,fecha:d.fecha,aprobado:firebase.database.ServerValue.TIMESTAMP,estrellas:0},['pendientes/'+id]:null}).catch(fail)}
   else if(a==='no'){if(confirm('¿Rechazar y borrar este dibujo?'))db.ref('pendientes/'+id).remove().catch(fail)}
   else if(a==='del'){if(confirm('¿Quitar este dibujo de la galería?'))db.ref('dibujos/'+id).remove().catch(fail)}
 });
