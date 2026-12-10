@@ -17,7 +17,7 @@ button{border:0;border-radius:8px;padding:10px 16px;font-weight:800;cursor:point
 .go{background:#8b6dff;color:#fff}.ok{background:#43e97b;color:#000}.no{background:#ff3b3b;color:#fff}.sec{background:#2a2a3a;color:#fff}
 .item img{width:100%;max-width:480px;display:block;background:#fff;border-radius:6px;margin:10px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap}.meta{font-size:.85rem;color:#aaa}.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-#err{color:#ff6b6b;font-size:.85rem;min-height:1em}.none{color:#777}.list{max-height:420px;overflow-y:auto}.user{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px}.tag{color:#ff6b6b;font-size:.8rem;font-weight:800}
+#err{color:#ff6b6b;font-size:.85rem;min-height:1em}.none{color:#777}.list{max-height:420px;overflow-y:auto}.user{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px}.mm{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}.mm[hidden]{display:none}.mm .card{max-width:420px;width:100%}.tag{color:#ff6b6b;font-size:.8rem;font-weight:800}
 </style>
 </head>
 <body>
@@ -34,6 +34,11 @@ button{border:0;border-radius:8px;padding:10px 16px;font-weight:800;cursor:point
     <p id="perm" class="meta" style="color:#ff6b6b"></p>
     <h2>Pendientes de revisión (<span id="np">0</span>)</h2>
     <div id="pend"><p class="none">Cargando…</p></div>
+    <h2>Mensajes recientes (<span id="nc">0</span>)</h2>
+    <input id="qc" type="search" placeholder="Buscar mensaje o usuario" maxlength="40" autocomplete="off">
+    <div id="msgs" class="list"></div>
+    <h2>Silenciados ahora (<span id="nm">0</span>)</h2>
+    <div id="mutes" class="list"></div>
     <h2>Usuarios registrados (<span id="nu">0</span>)</h2>
     <input id="q" type="search" placeholder="Buscar usuario" maxlength="20" autocomplete="off">
     <div id="users" class="list"></div>
@@ -49,6 +54,13 @@ button{border:0;border-radius:8px;padding:10px 16px;font-weight:800;cursor:point
     </div>
   </section>
 </main>
+<div class="mm" id="mm" hidden><div class="card">
+  <b id="mTitle"></b>
+  <p class="meta">Mientras dure el silencio no podrá publicar, dibujar ni votar. Verá el motivo.</p>
+  <select id="mDur" style="margin-bottom:10px"><option value="5">5 minutos</option><option value="30">30 minutos</option><option value="60">1 hora</option><option value="360">6 horas</option><option value="1440" selected>1 día</option><option value="4320">3 días</option><option value="10080">7 días</option><option value="43200">30 días</option></select>
+  <input id="mWhy" placeholder="Motivo (lo verá el usuario)" maxlength="100" autocomplete="off">
+  <div class="row"><button class="no" id="mOk" type="button">Silenciar</button><button class="sec" id="mCancel" type="button">Cancelar</button></div>
+</div></div>
 <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
@@ -62,7 +74,7 @@ firebase.initializeApp({
 const db=firebase.database(),auth=firebase.auth(),$=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const OK=/^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+\/=]+$/;
-let PEND={},USERS={},BANS={},PUB={};
+let PEND={},USERS={},BANS={},PUB={},COM={},MUTES={};
 
 const login=()=>{$('err').textContent='';auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value).catch(()=>$('err').textContent='Correo o contraseña incorrectos')};
 $('go').onclick=login;$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
@@ -70,7 +82,7 @@ $('out').onclick=()=>auth.signOut();
 
 function card(id,d,buttons){
   const img=typeof d.img==='string'&&d.img.length<150000&&OK.test(d.img)?`<img src="${d.img}" alt="">`:'<p class="none">(imagen inválida)</p>';
-  return`<div class="card item"><b>${esc(String(d.titulo||'Sin título').slice(0,40))}</b> <span class="meta">por ${esc(String(d.autor||'').slice(0,24))} · ${new Date(Number(d.fecha)||0).toLocaleString()}</span>${img}<div class="row">${[...buttons,...(d.uid?[['ban','⛔ Banear autor','sec']]:[])].map(([a,t,c])=>`<button class="${c}" data-a="${a}" data-id="${esc(id)}">${t}</button>`).join('')}</div></div>`;
+  return`<div class="card item"><b>${esc(String(d.titulo||'Sin título').slice(0,40))}</b> <span class="meta">por ${esc(String(d.autor||'').slice(0,24))} · ${new Date(Number(d.fecha)||0).toLocaleString()}</span>${img}<div class="row">${[...buttons,...(d.uid?[['mute','⏱ Silenciar autor','sec'],['ban','⛔ Banear autor','sec']]:[])].map(([a,t,c])=>`<button class="${c}" data-a="${a}" data-id="${esc(id)}">${t}</button>`).join('')}</div></div>`;
 }
 const perm=()=>$('perm').textContent='Esta cuenta no tiene permiso de moderador (revisa el UID en las reglas).';
 
@@ -79,7 +91,7 @@ function drawUsers(){
   const q=$('q').value.trim().toLowerCase(),ids=Object.keys(USERS).sort((a,b)=>(USERS[b].creado||0)-(USERS[a].creado||0));
   const shown=ids.filter(i=>String(USERS[i].clave||'').includes(q));
   $('nu').textContent=ids.length;$('nb').textContent=Object.keys(BANS).length;
-  $('users').innerHTML=shown.length?shown.map(i=>`<div class="card user"><div><b>${esc(USERS[i].nombre)}</b> ${BANS[i]?'<span class="tag">baneado</span>':''}<div class="meta">desde ${new Date(Number(USERS[i].creado)||0).toLocaleString()}</div></div><div class="row">${BANS[i]?btn('unban','✅ Desbanear','ok',i):btn('ban','⛔ Banear','sec',i)}${btn('kill','🗑 Eliminar','no',i)}</div></div>`).join(''):'<p class="none">No hay usuarios.</p>';
+  $('users').innerHTML=shown.length?shown.map(i=>`<div class="card user"><div><b>${esc(USERS[i].nombre)}</b> ${BANS[i]?'<span class="tag">baneado</span>':''} ${isMuted(i)?'<span class="tag">silenciado</span>':''}<div class="meta">desde ${new Date(Number(USERS[i].creado)||0).toLocaleString()}</div></div><div class="row">${isMuted(i)?btn('unmute','🔊 Quitar silencio','ok',i):btn('mute','⏱ Silenciar','sec',i)}${BANS[i]?btn('unban','✅ Desbanear','ok',i):btn('ban','⛔ Banear','sec',i)}${btn('kill','🗑 Eliminar','no',i)}</div></div>`).join(''):'<p class="none">No hay usuarios.</p>';
   const b=Object.keys(BANS);
   $('bans').innerHTML=b.length?b.map(i=>`<div class="card user"><div><b>${esc(BANS[i].nombre)}</b><div class="meta">${new Date(Number(BANS[i].fecha)||0).toLocaleString()}${BANS[i].motivo?' · '+esc(BANS[i].motivo):''}</div></div>${btn('unban','✅ Desbanear','ok',i)}</div>`).join(''):'<p class="none">Nadie está baneado.</p>';
 }
@@ -107,6 +119,11 @@ document.addEventListener('click',async e=>{
   try{
     if(a==='unban'){if(confirm('¿Desbanear? Podrá volver a entrar.'))await db.ref('baneados/'+id).remove()}
     else if(a==='ban'&&u)await ban(id,u.nombre);
+    else if(a==='mute'&&u)openMute(id,u.nombre);
+    else if(a==='unmute'){if(confirm('¿Quitar el silencio?'))await db.ref('silenciados/'+id).remove()}
+    else if(a==='cdel'){if(confirm('¿Borrar este mensaje y sus respuestas?'))await delMsg(id)}
+    else if(a==='cmute')openMute(id,(u&&u.nombre)||'usuario');
+    else if(a==='cban')await ban(id,(u&&u.nombre)||'usuario');
     else if(a==='kill'&&u){
       if(!confirm('¿Eliminar la cuenta de '+u.nombre+' y todo lo que publicó? El nombre quedará libre. No se puede deshacer.'))return;
       const up=await contentOf(id);
@@ -116,13 +133,48 @@ document.addEventListener('click',async e=>{
   }catch(err){alert('No se pudo completar la acción.')}
 });
 
+const isMuted=i=>MUTES[i]&&Number(MUTES[i].hasta)>Date.now();
+const fmt=t=>new Date(Number(t)||0).toLocaleString();
+function drawMutes(){
+  const ids=Object.keys(MUTES).filter(isMuted);$('nm').textContent=ids.length;
+  $('mutes').innerHTML=ids.length?ids.map(i=>`<div class="card user"><div><b>${esc(MUTES[i].nombre)}</b><div class="meta">hasta ${fmt(MUTES[i].hasta)}${MUTES[i].motivo?' · '+esc(MUTES[i].motivo):''}</div></div>${btn('unmute','🔊 Quitar silencio','ok',i)}</div>`).join(''):'<p class="none">Nadie está silenciado.</p>';
+}
+function drawMsgs(){
+  const q=$('qc').value.trim().toLowerCase();
+  const ids=Object.keys(COM).reverse().filter(i=>{const d=COM[i]||{};return !q||String(d.autor||'').toLowerCase().includes(q)||String(d.mensaje||'').toLowerCase().includes(q)});
+  $('nc').textContent=Object.keys(COM).length;
+  $('msgs').innerHTML=ids.length?ids.map(i=>{
+    const d=COM[i]||{},txt=d.encuesta?'📊 '+String(d.encuesta.pregunta||''):String(d.mensaje||'');
+    return`<div class="card user"><div style="min-width:0;flex:1"><b>${esc(String(d.autor||'').slice(0,24))}</b> <span class="meta">${fmt(d.fecha)}${d.parentId?' · respuesta':''}</span><div style="word-break:break-word">${esc(txt.slice(0,300))}</div></div><div class="row">${btn('cdel','🗑 Borrar','no',i)}${d.uid?btn('cmute','⏱ Silenciar','sec',d.uid)+btn('cban','⛔ Banear','sec',d.uid):''}</div></div>`;
+  }).join(''):'<p class="none">No hay mensajes.</p>';
+}
+$('qc').addEventListener('input',drawMsgs);
+async function delMsg(id){
+  const s=await db.ref('comentarios').once('value'),up={};up['comentarios/'+id]=null;
+  s.forEach(c=>{if((c.val()||{}).parentId===id)up['comentarios/'+c.key]=null});
+  await db.ref().update(up);
+}
+let muteTarget=null;
+function openMute(uid,nombre){muteTarget={uid,nombre};$('mTitle').textContent='Silenciar a '+nombre;$('mWhy').value='';$('mm').hidden=false}
+$('mCancel').onclick=()=>{$('mm').hidden=true};
+$('mOk').onclick=async()=>{
+  if(!muteTarget)return;const t=muteTarget,mins=+$('mDur').value;
+  try{
+    await db.ref('silenciados/'+t.uid).set({nombre:t.nombre,motivo:$('mWhy').value.trim().slice(0,100),hasta:Date.now()+mins*60000,fecha:firebase.database.ServerValue.TIMESTAMP});
+    $('mm').hidden=true;
+  }catch(e){alert('No se pudo silenciar.')}
+};
+setInterval(()=>{if(!$('panel').hidden){drawMutes();drawUsers()}},30000);
+
 auth.onAuthStateChanged(u=>{
   $('login').hidden=!!u;$('panel').hidden=!u;
-  ['pendientes','dibujos','usuarios','baneados'].forEach(p=>db.ref(p).off());
+  ['pendientes','dibujos','usuarios','baneados','silenciados','comentarios'].forEach(p=>db.ref(p).off());
   if(!u){$('pw').value='';return}
   $('who').textContent=u.email;$('perm').textContent='';
   db.ref('usuarios').on('value',s=>{USERS=s.val()||{};drawUsers()},perm);
   db.ref('baneados').on('value',s=>{BANS=s.val()||{};drawUsers()},perm);
+  db.ref('silenciados').on('value',s=>{MUTES=s.val()||{};drawMutes();drawUsers()},perm);
+  db.ref('comentarios').limitToLast(100).on('value',s=>{COM={};s.forEach(c=>{COM[c.key]=c.val()});drawMsgs()},perm);
   db.ref('pendientes').on('value',s=>{
     PEND={};s.forEach(c=>{PEND[c.key]=c.val()});const ids=Object.keys(PEND).reverse();
     $('np').textContent=ids.length;
@@ -136,6 +188,7 @@ auth.onAuthStateChanged(u=>{
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;const id=b.dataset.id,a=b.dataset.a,d=PEND[id];
+  if(a==='mute'){const x=d||PUB[id];if(x&&x.uid)openMute(x.uid,x.autor);return}
   if(a==='ban'){const x=d||PUB[id];if(x&&x.uid)ban(x.uid,x.autor).catch(()=>alert('No se pudo completar la acción.'));return}
   const fail=()=>alert('No se pudo completar la acción.');
   if(a==='ok'&&d){db.ref().update({['dibujos/'+id]:{...(d.uid?{uid:d.uid}:{}),autor:d.autor,titulo:d.titulo,img:d.img,fecha:d.fecha,aprobado:firebase.database.ServerValue.TIMESTAMP,estrellas:0},['pendientes/'+id]:null}).catch(fail)}
