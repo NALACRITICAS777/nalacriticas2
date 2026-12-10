@@ -144,11 +144,11 @@ input:focus,textarea:focus{border-color:var(--accent);outline:0}
 .lb-stage img{max-width:92%;max-height:92%;transform-origin:center;user-select:none;-webkit-user-drag:none;background:#fff;box-shadow:0 10px 40px #000}
 .lb-ctl{display:flex;justify-content:center;align-items:center;gap:10px;padding:10px;color:#fff}.lb-ctl button{background:#2a2a3a;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:800;cursor:pointer;font-size:1rem}
 .gate{position:fixed;inset:0;z-index:4000;display:flex;flex-direction:column;background:var(--bg);overflow-y:auto}.gate[hidden]{display:none}
-.g-top,.g-bot{flex:none;background:linear-gradient(180deg,#2e2275,#1c1450)}
-.g-top{height:11vh;min-height:44px;border-bottom:2px solid #8b6dff}
+.g-top,.g-bot{flex:none;background:linear-gradient(180deg,color-mix(in srgb,var(--t2,#4a32bd) 70%,#000),color-mix(in srgb,var(--t2,#4a32bd) 35%,#000))}
+.g-top{height:11vh;min-height:44px;border-bottom:2px solid var(--accent)}
 .g-bot{min-height:92px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 6vw;border-top:2px solid;border-image:linear-gradient(90deg,transparent,var(--tomato),transparent) 1}
 .g-bot p{margin:0;font-size:.8rem;color:#cfc8f5;max-width:320px}
-.g-mid{flex:1 0 auto;display:grid;grid-template-columns:1fr 1px 1fr;gap:5vw;align-items:center;padding:30px 6vw;background:radial-gradient(ellipse at 18% 12%,rgba(169,156,255,.75),transparent 55%),linear-gradient(#5a3fd6,#4a32bd)}
+.g-mid{flex:1 0 auto;display:grid;grid-template-columns:1fr 1px 1fr;gap:5vw;align-items:center;padding:30px 6vw;background:radial-gradient(ellipse at 18% 12%,color-mix(in srgb,color-mix(in srgb,var(--t1,#5a3fd6) 50%,#fff) 75%,transparent),transparent 55%),linear-gradient(var(--t1,#5a3fd6),var(--t2,#4a32bd))}
 .g-brand{text-align:right}.g-brand .logo{-webkit-text-fill-color:#fff;font-size:clamp(2.2rem,6vw,3.8rem)}.g-brand p{margin:10px 0 0;font-size:1.05rem;font-weight:700}
 .g-line{align-self:stretch;background:linear-gradient(transparent,rgba(255,255,255,.7),transparent)}
 .g-side{width:100%;max-width:340px}
@@ -163,6 +163,12 @@ input:focus,textarea:focus{border-color:var(--accent);outline:0}
 .g-off{border:0;background:none;cursor:pointer;font-weight:700}
 .who{display:flex;gap:8px;align-items:center;justify-content:center;font-size:.8rem;margin-top:8px}.who button{background:none;border:1px solid #444;border-radius:99px;cursor:pointer;padding:3px 10px}
 .as{font-size:.78rem;color:var(--muted);margin:0 0 10px}.as b{color:#fff}
+.dots{display:flex;gap:8px;flex-wrap:wrap}.dots button{width:28px;height:28px;border-radius:50%;border:3px solid rgba(255,255,255,.45);cursor:pointer;padding:0}.dots button.on{border-color:#fff;box-shadow:0 0 0 2px #000}
+.g-dots{align-items:center}.g-dots::before{content:"Color de fondo";font-size:.72rem;color:#cfc8f5;margin-right:4px}
+.pav{width:72px;height:72px;border-radius:50%;border:3px solid var(--accent);background:var(--accent) center/cover;display:grid;place-items:center;font-weight:900;font-size:1.8rem;text-transform:uppercase;flex:none;overflow:hidden}
+.pavrow{display:flex;align-items:center;gap:14px}.pavrow .btn{flex:none;padding:10px 14px}.pbtns{display:flex;gap:8px;flex-wrap:wrap}
+.cav{width:22px;height:22px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,.7);vertical-align:middle;margin-right:6px;background:#222}
+.av,.meAv{background-size:cover;background-position:center}.meAv{display:inline-block;width:22px;height:22px;border-radius:50%;vertical-align:middle;margin-right:6px;border:1px solid #555;background-color:var(--accent)}
 @media(max-width:640px){.g-mid{grid-template-columns:1fr;gap:20px;align-content:center}.g-brand{text-align:center}.g-line{display:none}.g-side{margin:0 auto}.gform{padding-left:10px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -187,7 +193,17 @@ input:focus,textarea:focus{border-color:var(--accent);outline:0}
       <p class="gerr" id="gErr" role="alert"></p>
     </div>
   </div>
-  <div class="g-bot"><button class="g-off" id="gOut" type="button" hidden>⏻ Cerrar sesión</button><p>Tu nombre de usuario es único: nadie más puede registrarlo. No compartas tu contraseña.</p></div>
+  <div class="g-bot"><button class="g-off" id="gOut" type="button" hidden>⏻ Cerrar sesión</button><div class="dots g-dots" id="gDots" role="group" aria-label="Color de fondo"></div><p>Tu nombre de usuario es único: nadie más puede registrarlo. No compartas tu contraseña.</p></div>
+</div>
+<div class="modal" id="profModal" role="dialog" aria-modal="true" aria-label="Mi perfil">
+  <div class="modal-box">
+    <div class="mh"><h3>👤 Mi perfil</h3><button class="x" id="profX" type="button" aria-label="Cerrar">✕</button></div>
+    <div class="pavrow"><span class="pav" id="pAv"></span><div class="pbtns"><button class="btn sec" id="pPick" type="button">Subir foto</button><button class="btn sec" id="pDel" type="button">Quitar</button></div></div>
+    <input type="file" id="pFile" accept="image/*" hidden>
+    <span class="lbl">Color de tu perfil y del inicio de sesión</span>
+    <div class="dots" id="pDots"></div>
+    <div class="row"><button class="btn pri" id="pSave" type="button">Guardar</button></div>
+  </div>
 </div>
 <div class="overlay" id="overlay"></div>
 <aside class="drawer" id="drawer" aria-label="Ranking">
@@ -218,7 +234,7 @@ input:focus,textarea:focus{border-color:var(--accent);outline:0}
     <h1 class="logo">NALA VOID</h1>
     <p class="tag">FAN PAGE · COMUNIDAD</p>
     <span class="status"><i class="dot" id="dot"></i><span id="statusTxt">Conectando…</span></span>
-    <div class="who"><span>👤 <b id="meName"></b></span><button type="button" id="logout">Cerrar sesión</button></div>
+    <div class="who"><span><i class="meAv" id="meAv"></i><b id="meName"></b></span><button type="button" id="profOpen">Mi perfil</button><button type="button" id="logout">Cerrar sesión</button></div>
     <nav class="social">
       <a class="k" href="https://kick.com/luisardito" target="_blank" rel="noopener noreferrer">Kick</a>
       <a class="y" href="https://www.youtube.com/@Luisarditoprime" target="_blank" rel="noopener noreferrer">YouTube</a>
@@ -266,7 +282,7 @@ input:focus,textarea:focus{border-color:var(--accent);outline:0}
   </div>
 </main>
 <div class="emoji-pop" id="emojiPop" aria-label="Emojis"><div class="etabs" id="etabs"></div><div class="ename" id="ename"></div><div class="egrid" id="egrid"></div></div>
-<nav class="taskbar"><button class="start" id="menuBtn" type="button" aria-label="Abrir ranking">⊞ Ranking</button><button class="tb" data-view="comentarios" type="button">💬 Chat</button><button class="tb" data-view="dibujar" type="button">🎨 Dibujar</button><button class="tb" data-view="galeria" type="button">📁 Galería</button><span class="clock" id="clock"></span></nav>
+<nav class="taskbar"><button class="start" id="menuBtn" type="button" aria-label="Abrir ranking">⊞ Ranking</button><button class="tb" data-view="comentarios" type="button">💬 Chat</button><button class="tb" data-view="dibujar" type="button">🎨 Dibujar</button><button class="tb" data-view="galeria" type="button">📁 Galería</button><button class="tb" id="profBtn" type="button">👤 Perfil</button><span class="clock" id="clock"></span></nav>
 <div id="mascot" role="img" aria-label="Mascota Nala, arrástrala"><img id="mImg" src="nala_1.png" alt="" draggable="false"></div>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Ver dibujo">
   <div class="lb-top"><button class="lb-dl" id="lbDl" type="button">⬇ Descargar</button><span id="lbTitle"></span><button class="x" id="lbX" type="button" aria-label="Cerrar">✕</button></div>
@@ -309,7 +325,7 @@ $('commentText').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||
 
 function post(data){
   ls.set('lastPost',Date.now());
-  return ref.push({parentId:null,mensaje:'',encuesta:null,likes:0,dislikes:0,tomates:0,color:COLORS[Math.floor(Math.random()*COLORS.length)],fecha:firebase.database.ServerValue.TIMESTAMP,...data,uid:ME.uid,autor:ME.nombre})
+  return ref.push({parentId:null,mensaje:'',encuesta:null,likes:0,dislikes:0,tomates:0,color:ME.tema||'#8b6dff',...(ME.foto?{foto:ME.foto}:{}),fecha:firebase.database.ServerValue.TIMESTAMP,...data,uid:ME.uid,autor:ME.nombre})
     .catch(()=>toast('No se pudo enviar. Intenta de nuevo.'));
 }
 
@@ -400,7 +416,7 @@ function render(){
   else list.innerHTML=posts.map(p=>{
     const rs=DATA.filter(d=>d.parentId===p.id),my=ls.get('v_'+p.id),id=esc(p.id);
     return`<article class="thread"><div class="msg win ${ui.min.has(p.id)?'min':''}" id="msg-${id}" style="--u:${colorOf(p.color)}">
-      <div class="tbar"><span class="name">${esc(clean(p.autor,24))}</span><span class="tr"><span class="time">${ago(p.fecha)}</span><button class="tb-min" data-a="min" data-id="${id}" aria-label="Minimizar">–</button></span></div><div class="wb">
+      <div class="tbar"><span class="name">${okFoto(p.foto)?`<img class="cav" src="${okFoto(p.foto)}" alt="">`:''}${esc(clean(p.autor,24))}</span><span class="tr"><span class="time">${ago(p.fecha)}</span><button class="tb-min" data-a="min" data-id="${id}" aria-label="Minimizar">–</button></span></div><div class="wb">
       ${p.mensaje?`<div class="text">${esc(clean(p.mensaje,500))}</div>`:''}${pollHtml(p)}
       <div class="actions">
         <button class="act ${my==='likes'?'up':''}" data-a="vote" data-id="${id}" data-t="likes">👍 ${num(p.likes)}</button>
@@ -449,7 +465,7 @@ function toggleMenu(force){
   $('drawer').classList.toggle('active',on);$('overlay').classList.toggle('active',on);
 }
 $('menuBtn').onclick=()=>toggleMenu();$('overlay').onclick=()=>toggleMenu(false);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){toggleMenu(false);closePoll();closeLb()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){toggleMenu(false);closePoll();closeLb();closeProf()}});
 
 function startChat(){
 ref.limitToLast(300).on('value',snap=>{
@@ -782,6 +798,59 @@ $('lbDl').onclick=()=>{
   const a=document.createElement('a');a.href=d.img;a.download=((clean(d.titulo,40)||'dibujo').replace(/[^\w\- ]/g,'').trim().replace(/\s+/g,'_')||'dibujo')+'_nala.'+ext;
   document.body.appendChild(a);a.click();a.remove();
 };
+/* Temas y perfil */
+const THEMES={'#8b6dff':['#5a3fd6','#4a32bd','#8b6dff'],'#4facfe':['#1f5fbf','#17489a','#3a8bf0'],'#00ffcc':['#0e8f7a','#0a6e5f','#00b894'],'#43e97b':['#1f9d4a','#17783a','#27ae60'],'#f5576c':['#c23049','#982238','#f5576c'],'#fe019a':['#b0006d','#860053','#fe019a'],'#00f2fe':['#0a8fa0','#07707d','#00a8c8'],'#ffffff':['#3a3a52','#26263a','#7a7fa8']};
+const FOTO_RE=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
+const okFoto=s=>typeof s==='string'&&s.length<=6000&&FOTO_RE.test(s)?s:'';
+let temaSel='#8b6dff';
+function applyTheme(acc){
+  if(!THEMES[acc])acc='#8b6dff';temaSel=acc;const [a,b,ui]=THEMES[acc],r=document.documentElement.style;
+  r.setProperty('--accent',ui);r.setProperty('--t1',a);r.setProperty('--t2',b);
+  r.setProperty('--tg',`linear-gradient(180deg,color-mix(in srgb,${ui} 60%,#fff),${ui} 45%,color-mix(in srgb,${ui} 65%,#000))`);
+  ls.set('tema',acc);document.querySelectorAll('.dots button').forEach(d=>d.classList.toggle('on',d.dataset.c===acc));
+}
+['gDots','pDots'].forEach(id=>{
+  Object.keys(THEMES).forEach(c=>{const b=document.createElement('button');b.type='button';b.dataset.c=c;b.style.background=THEMES[c][2];b.title='Color';b.onclick=()=>applyTheme(c);$(id).appendChild(b)});
+});
+applyTheme(ls.get('tema'));
+const setAv=(el,foto,ini)=>{el.style.backgroundImage=foto?`url("${foto}")`:'';el.textContent=foto?'':(ini||'')[0]||''};
+let fotoSel='';
+function openProf(){if(!ME)return;fotoSel=ME.foto||'';temaSel=ME.tema||temaSel;setAv($('pAv'),fotoSel,ME.nombre);applyTheme(temaSel);$('profModal').classList.add('open')}
+const closeProf=()=>$('profModal').classList.remove('open');
+['profBtn','profOpen'].forEach(i=>$(i).onclick=openProf);$('profX').onclick=closeProf;
+$('profModal').addEventListener('click',e=>{if(e.target===$('profModal'))closeProf()});
+$('pPick').onclick=()=>$('pFile').click();
+$('pDel').onclick=()=>{fotoSel='';setAv($('pAv'),'',ME.nombre)};
+$('pFile').onchange=e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(!/^image\//.test(f.type))return toast('Elige una imagen');
+  const fr=new FileReader();
+  fr.onload=()=>{
+    const im=new Image();
+    im.onload=()=>{
+      const s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=64;
+      const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,64,64);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,64,64);
+      let q=.8,d=c.toDataURL('image/jpeg',q);while(d.length>5800&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}
+      if(d.length>5800)return toast('No se pudo reducir la foto');
+      fotoSel=d;setAv($('pAv'),d,ME.nombre);
+    };
+    im.onerror=()=>toast('No se pudo leer la imagen');im.src=fr.result;
+  };
+  fr.onerror=()=>toast('No se pudo leer la imagen');fr.readAsDataURL(f);
+};
+$('pSave').onclick=async()=>{
+  if(!ME)return;$('pSave').disabled=true;
+  try{
+    await db.ref('usuarios/'+ME.uid).update({foto:fotoSel||null,tema:temaSel});
+    ME.foto=fotoSel;ME.tema=temaSel;paintMe();closeProf();toast('Perfil guardado ✅');
+  }catch(e){toast('No se pudo guardar el perfil')}
+  $('pSave').disabled=false;
+};
+function paintMe(){
+  ls.set('lastUser',ME.nombre);ls.set('lastFoto',ME.foto||'');applyTheme(ME.tema);
+  $('meName').textContent=ME.nombre;setAv($('meAv'),ME.foto,'');
+  document.querySelectorAll('.meN').forEach(e=>e.textContent=ME.nombre);
+}
 /* Cuentas */
 const NAME_RE=/^[a-z0-9_]{3,20}$/;
 const mail=(k,m)=>k+'.'+m+'@nalavoid.invalid';
@@ -799,7 +868,7 @@ function setMode(m,name){
 function showLogin(){
   const last=ls.get('lastUser');
   $('gate').hidden=false;$('gAuth').hidden=false;$('gOut').hidden=true;$('gMsg').textContent='Para empezar, elige tu usuario';
-  $('tLast').hidden=!last;if(last){$('lastName').textContent=last;$('lastAv').textContent=last[0];$('tInTxt').textContent='Otro usuario'}
+  $('tLast').hidden=!last;if(last){$('lastName').textContent=last;setAv($('lastAv'),okFoto(ls.get('lastFoto')),last);$('tInTxt').textContent='Otro usuario'}
 }
 $('tIn').onclick=()=>setMode('in');$('tUp').onclick=()=>setMode('up');$('tLast').onclick=()=>setMode('in',ls.get('lastUser'));
 async function submit(){
@@ -855,6 +924,7 @@ async function submit(){
     const c=e&&e.code,dbCode=e&&e.cause&&e.cause.code;
     if(c==='taken')gErr('Ese usuario ya está registrado. Elige otro.');
     else if(c==='auth/email-already-in-use')gErr('No se pudo completar el registro: el correo interno ya existe. Intenta de nuevo o contacta al administrador.');
+    else if(c==='auth/admin-restricted-operation'||c==='auth/operation-not-allowed')gErr('El registro está desactivado en Firebase. Hay que activar "Habilitar creación (registro)" en Authentication → Settings → Acciones del usuario.');
     else if(c==='auth/too-many-requests')gErr('Demasiados intentos. Espera unos minutos.');
     else if(c==='auth/network-request-failed')gErr('Sin conexión. Revisa tu internet.');
     else if(c==='database-write-failed')gErr(dbCode==='PERMISSION_DENIED'?'Firebase rechazó guardar el perfil (PERMISSION_DENIED). Revisa las reglas de usuarios y nombres.':'La cuenta no pudo guardar sus datos en la base de datos. Código: '+(dbCode||'desconocido'));
@@ -871,7 +941,7 @@ const logout=()=>auth.signOut().then(()=>location.reload());
 $('logout').onclick=logout;$('gOut').onclick=logout;
 
 function showBan(b){
-  banned=true;LOCK.forEach(e=>e.inert=true);closePoll();closeLb();closeEmoji();
+  banned=true;LOCK.forEach(e=>e.inert=true);closePoll();closeLb();closeEmoji();closeProf();
   $('gate').hidden=false;$('gAuth').hidden=true;$('gOut').hidden=false;
   $('gMsg').textContent='Tu cuenta está baneada';
   gErr(b.motivo?'Motivo: '+b.motivo:'Un moderador bloqueó el acceso de esta cuenta.');
@@ -882,12 +952,11 @@ async function enter(u){
   try{
     const p=(await db.ref('usuarios/'+u.uid).once('value')).val();
     if(!p){await auth.signOut();watching=null;showLogin();gErr('Esta cuenta fue eliminada o no se completó el registro.');return}
-    ME={uid:u.uid,nombre:p.nombre};
+    ME={uid:u.uid,nombre:p.nombre,foto:okFoto(p.foto),tema:THEMES[p.tema]?p.tema:'#8b6dff'};
     db.ref('baneados/'+u.uid).on('value',s=>{
       if(s.exists())return showBan(s.val());
       if(banned)return location.reload();
-      ls.set('lastUser',ME.nombre);$('meName').textContent=ME.nombre;
-      document.querySelectorAll('.meN').forEach(e=>e.textContent=ME.nombre);
+      paintMe();
       $('gate').hidden=true;LOCK.forEach(e=>e.inert=false);
       if(!started){started=true;startChat();startGal()}
     });
