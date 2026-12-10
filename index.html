@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com https://*.firebaseio.com; connect-src https://*.firebaseio.com wss://*.firebaseio.com; frame-src https://*.firebaseio.com; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com https://*.firebaseio.com https://*.firebasedatabase.app; connect-src https://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebaseio.com wss://*.firebasedatabase.app; frame-src https://*.firebaseio.com https://*.firebasedatabase.app; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>NALA VOID | FAN PAGE</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🌀%3C/text%3E%3C/svg%3E">
@@ -216,10 +216,10 @@ input:focus,textarea:focus{border-color:var(--accent);outline:0}
 <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
 <script>
 firebase.initializeApp({
-  apiKey:"AIzaSyD3eXkFJHg7YbPUR5xsdU8JUooG-r1-zPg",
-  authDomain:"q-opinas-de-luis.firebaseapp.com",
-  databaseURL:"https://q-opinas-de-luis-default-rtdb.firebaseio.com",
-  projectId:"q-opinas-de-luis"
+  apiKey:"AIzaSyBC7wlVO4LlCGl9eT_5xuRdouEnb-Oyw0Y",
+  authDomain:"nalacriticas2.firebaseapp.com",
+  databaseURL:"https://nalacriticas2-default-rtdb.firebaseio.com",
+  projectId:"nalacriticas2"
 });
 const db=firebase.database(), ref=db.ref('comentarios');
 
