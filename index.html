@@ -804,8 +804,8 @@ function showLogin(){
 $('tIn').onclick=()=>setMode('in');$('tUp').onclick=()=>setMode('up');$('tLast').onclick=()=>setMode('in',ls.get('lastUser'));
 async function submit(){
   if(busy)return;
-  const nombre=$('gUser').value.trim(),clave=nombre.toLowerCase(),pass=$('gPass').value;
-  if(!NAME_RE.test(clave))return gErr('Usuario: de 3 a 20 letras, números o _ (sin espacios ni tildes).');
+  const nombre=$('gUser').value.trim().toLowerCase(),clave=nombre,pass=$('gPass').value;
+  if(!NAME_RE.test(clave))return gErr('Usuario: de 3 a 20 letras minúsculas, números o _ (sin espacios ni tildes).');
   if(pass.length<6)return gErr('La contraseña necesita al menos 6 caracteres.');
   if(mode==='up'&&pass!==$('gPass2').value)return gErr('Las contraseñas no coinciden.');
   busy=true;$('gGo').disabled=true;gErr('');
@@ -819,13 +819,50 @@ async function submit(){
       const m=[...crypto.getRandomValues(new Uint8Array(6))].map(v=>v.toString(16).padStart(2,'0')).join('');
       const {user}=await auth.createUserWithEmailAndPassword(mail(clave,m),pass);
       try{
-        await db.ref().update({['usuarios/'+user.uid]:{nombre,clave,creado:firebase.database.ServerValue.TIMESTAMP},['nombres/'+clave]:{uid:user.uid,m}});
-      }catch(e){await user.delete().catch(()=>{});throw{code:'taken'}}
+        await db.ref().update({
+          ['usuarios/'+user.uid]:{nombre,clave,creado:firebase.database.ServerValue.TIMESTAMP},
+          ['nombres/'+clave]:{uid:user.uid,m}
+        });
+      }catch(dbError){
+        // Una escritura rechazada no significa que el nombre esté ocupado.
+        // Solo se clasifica como duplicado si otra cuenta reservó el nombre.
+        let reservation=null,profile=null;
+        try{
+          const snaps=await Promise.all([
+            db.ref('nombres/'+clave).once('value'),
+            db.ref('usuarios/'+user.uid).once('value')
+          ]);
+          reservation=snaps[0].val();profile=snaps[1].val();
+        }catch(checkError){/* Se conserva el error original de escritura. */}
+        if(reservation&&reservation.uid!==user.uid){
+          await user.delete().catch(()=>{});
+          throw{code:'taken'};
+        }
+        if(reservation&&reservation.uid===user.uid&&profile&&profile.clave===clave){
+          // La escritura quedó aplicada aunque el cliente recibiera un error tardío.
+        }else{
+          const cleanup=await user.delete().then(()=>true,()=>false);
+          if(!cleanup){
+            await auth.signOut().catch(()=>{});
+            throw{code:'account-cleanup-failed',cause:dbError};
+          }
+          throw{code:'database-write-failed',cause:dbError};
+        }
+      }
     }
     busy=false;await enter(auth.currentUser);
   }catch(e){
-    const c=e&&e.code;
-    gErr(c==='taken'?'Ese usuario ya está registrado. Elige otro.':c==='auth/too-many-requests'?'Demasiados intentos. Espera unos minutos.':c==='auth/network-request-failed'?'Sin conexión. Revisa tu internet.':mode==='in'?'Usuario o contraseña incorrectos.':'No se pudo crear la cuenta. Intenta de nuevo.');
+    const c=e&&e.code,dbCode=e&&e.cause&&e.cause.code;
+    if(c==='taken')gErr('Ese usuario ya está registrado. Elige otro.');
+    else if(c==='auth/email-already-in-use')gErr('No se pudo completar el registro: el correo interno ya existe. Intenta de nuevo o contacta al administrador.');
+    else if(c==='auth/too-many-requests')gErr('Demasiados intentos. Espera unos minutos.');
+    else if(c==='auth/network-request-failed')gErr('Sin conexión. Revisa tu internet.');
+    else if(c==='database-write-failed')gErr(dbCode==='PERMISSION_DENIED'?'Firebase rechazó guardar el perfil (PERMISSION_DENIED). Revisa las reglas de usuarios y nombres.':'La cuenta no pudo guardar sus datos en la base de datos. Código: '+(dbCode||'desconocido'));
+    else if(c==='account-cleanup-failed')gErr('La cuenta de acceso se creó, pero falló el guardado y Firebase no permitió revertirla. No vuelvas a registrarte con ese nombre; contacta al administrador para revisar esta cuenta.');
+    else if(mode==='in')gErr('Usuario o contraseña incorrectos.');
+    else if(c==='PERMISSION_DENIED'||c==='database/permission-denied')gErr('Firebase denegó el acceso a la base de datos. Revisa las reglas de seguridad.');
+    else gErr('No se pudo crear la cuenta. Código: '+(c||'desconocido')+'. Revisa la consola para más detalles.');
+    console.error('NALA VOID auth/registro:',e);
   }finally{busy=false;$('gGo').disabled=false}
 }
 $('gGo').onclick=submit;
