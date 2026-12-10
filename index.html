@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com https://*.firebaseio.com https://*.firebasedatabase.app; connect-src https://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebaseio.com wss://*.firebasedatabase.app; frame-src https://*.firebaseio.com https://*.firebasedatabase.app; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com https://*.firebaseio.com https://*.firebasedatabase.app; connect-src https://*.googleapis.com https://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebaseio.com wss://*.firebasedatabase.app; frame-src https://*.firebaseio.com https://*.firebasedatabase.app https://*.firebaseapp.com; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>NALA VOID | FAN PAGE</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🌀%3C/text%3E%3C/svg%3E">
@@ -143,10 +143,52 @@ input:focus,textarea:focus{border-color:var(--accent);outline:0}
 .lb-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;cursor:grab}
 .lb-stage img{max-width:92%;max-height:92%;transform-origin:center;user-select:none;-webkit-user-drag:none;background:#fff;box-shadow:0 10px 40px #000}
 .lb-ctl{display:flex;justify-content:center;align-items:center;gap:10px;padding:10px;color:#fff}.lb-ctl button{background:#2a2a3a;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:800;cursor:pointer;font-size:1rem}
+.gate{position:fixed;inset:0;z-index:4000;display:flex;flex-direction:column;background:var(--bg);overflow-y:auto}.gate[hidden]{display:none}
+.g-top,.g-bot{flex:none;background:linear-gradient(180deg,#2e2275,#1c1450)}
+.g-top{height:11vh;min-height:44px;border-bottom:2px solid #8b6dff}
+.g-bot{min-height:92px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 6vw;border-top:2px solid;border-image:linear-gradient(90deg,transparent,var(--tomato),transparent) 1}
+.g-bot p{margin:0;font-size:.8rem;color:#cfc8f5;max-width:320px}
+.g-mid{flex:1 0 auto;display:grid;grid-template-columns:1fr 1px 1fr;gap:5vw;align-items:center;padding:30px 6vw;background:radial-gradient(ellipse at 18% 12%,rgba(169,156,255,.75),transparent 55%),linear-gradient(#5a3fd6,#4a32bd)}
+.g-brand{text-align:right}.g-brand .logo{-webkit-text-fill-color:#fff;font-size:clamp(2.2rem,6vw,3.8rem)}.g-brand p{margin:10px 0 0;font-size:1.05rem;font-weight:700}
+.g-line{align-self:stretch;background:linear-gradient(transparent,rgba(255,255,255,.7),transparent)}
+.g-side{width:100%;max-width:340px}
+.tile[hidden]{display:none}.tile{display:flex;align-items:center;gap:14px;width:100%;padding:10px;margin-bottom:8px;border:1px solid transparent;border-radius:8px;background:none;text-align:left;cursor:pointer;font-size:1.1rem}
+.tile:hover,.tile.on{background:linear-gradient(90deg,#2e2275,rgba(46,34,117,0));border-color:rgba(255,255,255,.25)}
+.av{width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:8px;border:3px solid #fff;background:var(--accent);font-weight:900;font-size:1.5rem;text-transform:uppercase}
+.tile.on .av{border-color:#ffd54a}
+.gform{padding:4px 10px 0 76px}.gform input{background:#fff;color:#111;margin-bottom:8px;padding:9px 11px;border-radius:6px}
+.gform .row input{margin:0;flex:1;min-width:0}
+.gbtn{border:2px solid #fff;border-radius:6px;background:linear-gradient(180deg,#7bf546,#2e8f08);color:#fff;font-weight:900;cursor:pointer;padding:0 15px;min-height:42px}.gbtn:disabled{opacity:.5;cursor:wait}
+.gerr{min-height:1.3em;margin:8px 0 0;font-size:.85rem;font-weight:700;color:#ffe08a}
+.g-off{border:0;background:none;cursor:pointer;font-weight:700}
+.who{display:flex;gap:8px;align-items:center;justify-content:center;font-size:.8rem;margin-top:8px}.who button{background:none;border:1px solid #444;border-radius:99px;cursor:pointer;padding:3px 10px}
+.as{font-size:.78rem;color:var(--muted);margin:0 0 10px}.as b{color:#fff}
+@media(max-width:640px){.g-mid{grid-template-columns:1fr;gap:20px;align-content:center}.g-brand{text-align:center}.g-line{display:none}.g-side{margin:0 auto}.gform{padding-left:10px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="gate" id="gate">
+  <div class="g-top"></div>
+  <div class="g-mid">
+    <div class="g-brand"><h1 class="logo">NALA VOID</h1><p id="gMsg">Cargando…</p></div>
+    <div class="g-line"></div>
+    <div class="g-side">
+      <div id="gAuth" hidden>
+        <button class="tile" id="tLast" type="button" hidden><span class="av" id="lastAv"></span><b id="lastName"></b></button>
+        <button class="tile" id="tIn" type="button"><span class="av">👤</span><b id="tInTxt">Iniciar sesión</b></button>
+        <button class="tile" id="tUp" type="button"><span class="av">+</span><b>Crear cuenta</b></button>
+        <div class="gform" id="gform" hidden>
+          <input id="gUser" placeholder="Usuario" maxlength="20" autocomplete="username" aria-label="Usuario">
+          <div class="row"><input id="gPass" type="password" placeholder="Contraseña" maxlength="64" aria-label="Contraseña"><button class="gbtn" id="gGo" type="button" aria-label="Entrar">➜</button></div>
+          <input id="gPass2" type="password" placeholder="Repite la contraseña" maxlength="64" autocomplete="new-password" aria-label="Repite la contraseña" style="margin-top:8px" hidden>
+        </div>
+      </div>
+      <p class="gerr" id="gErr" role="alert"></p>
+    </div>
+  </div>
+  <div class="g-bot"><button class="g-off" id="gOut" type="button" hidden>⏻ Cerrar sesión</button><p>Tu nombre de usuario es único: nadie más puede registrarlo. No compartas tu contraseña.</p></div>
+</div>
 <div class="overlay" id="overlay"></div>
 <aside class="drawer" id="drawer" aria-label="Ranking">
   <h2>RANKING</h2>
@@ -158,8 +200,6 @@ input:focus,textarea:focus{border-color:var(--accent);outline:0}
 <div class="modal" id="pollModal" role="dialog" aria-modal="true" aria-label="Crear encuesta">
   <div class="modal-box">
     <div class="mh"><h3>📊 Nueva encuesta</h3><button class="x" id="pollX" type="button" aria-label="Cerrar">✕</button></div>
-    <label class="lbl" for="pollUser">Tu nick</label>
-    <input id="pollUser" placeholder="Anónimo" maxlength="24" autocomplete="off">
     <label class="lbl" for="pollTheme">Pregunta</label>
     <input id="pollTheme" placeholder="¿Qué quieres preguntar?" maxlength="100" autocomplete="off">
     <div class="count"><span id="pcnt">0</span>/100</div>
@@ -178,6 +218,7 @@ input:focus,textarea:focus{border-color:var(--accent);outline:0}
     <h1 class="logo">NALA VOID</h1>
     <p class="tag">FAN PAGE · COMUNIDAD</p>
     <span class="status"><i class="dot" id="dot"></i><span id="statusTxt">Conectando…</span></span>
+    <div class="who"><span>👤 <b id="meName"></b></span><button type="button" id="logout">Cerrar sesión</button></div>
     <nav class="social">
       <a class="k" href="https://kick.com/luisardito" target="_blank" rel="noopener noreferrer">Kick</a>
       <a class="y" href="https://www.youtube.com/@Luisarditoprime" target="_blank" rel="noopener noreferrer">YouTube</a>
@@ -187,7 +228,7 @@ input:focus,textarea:focus{border-color:var(--accent);outline:0}
 
   <div class="view" id="view-comentarios">
   <section class="win input-card"><div class="tbar"><span>✎ Nuevo mensaje</span></div><div class="wb">
-    <input id="username" placeholder="Nickname..." maxlength="24" autocomplete="nickname">
+    <p class="as">Publicas como <b class="meN"></b></p>
     <textarea id="commentText" rows="3" maxlength="500" placeholder="Comenta algo papu... (Ctrl+Enter para enviar)"></textarea>
     <div class="count"><span id="cnt">0</span>/500</div>
     <div class="row">
@@ -211,7 +252,7 @@ input:focus,textarea:focus{border-color:var(--accent);outline:0}
     </section>
     <section class="win send"><div class="tbar"><span>📨 Enviar a revisión</span></div><div class="wb">
       <input id="dTitle" placeholder="Título del dibujo" maxlength="40" autocomplete="off">
-      <input id="dNick" placeholder="Tu nick" maxlength="24" autocomplete="off">
+      <p class="as">Se envía como <b class="meN"></b></p>
       <button class="btn pri" id="dSend" type="button">Enviar a revisión</button>
       <p class="hint">Tu dibujo aparecerá en la galería cuando sea aprobado.</p>
     </div></section>
@@ -235,17 +276,19 @@ input:focus,textarea:focus{border-color:var(--accent);outline:0}
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
 <script>
-firebase.initializeApp({
+const app=firebase.initializeApp({
   apiKey:"AIzaSyBC7wlVO4LlCGl9eT_5xuRdouEnb-Oyw0Y",
   authDomain:"nalacriticas2.firebaseapp.com",
   databaseURL:"https://nalacriticas2-default-rtdb.firebaseio.com",
   projectId:"nalacriticas2"
-});
-const db=firebase.database(), ref=db.ref('comentarios');
+},'usuarios');
+const db=app.database(), auth=app.auth(), ref=db.ref('comentarios');
 
 const $=id=>document.getElementById(id);
+let ME=null;
 const COLORS=['#00f2fe','#4facfe','#8b6dff','#f5576c','#43e97b','#fe019a','#00ffcc','#ffffff'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clean=(s,n)=>String(s??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').trim().slice(0,n);
@@ -261,23 +304,21 @@ function ago(f){const d=Math.floor((Date.now()-num(f))/1000);if(d<60)return'ahor
 const COOLDOWN=8000;
 function canPost(){const w=COOLDOWN-(Date.now()-num(ls.get('lastPost')));if(w>0){toast('Espera '+Math.ceil(w/1000)+'s para volver a publicar');return false}return true}
 
-$('username').value=ls.get('nick')||'';
 $('commentText').addEventListener('input',e=>$('cnt').textContent=e.target.value.length);
 $('commentText').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))addComment(null)});
 
 function post(data){
   ls.set('lastPost',Date.now());
-  return ref.push({parentId:null,mensaje:'',encuesta:null,likes:0,dislikes:0,tomates:0,color:COLORS[Math.floor(Math.random()*COLORS.length)],fecha:firebase.database.ServerValue.TIMESTAMP,...data})
+  return ref.push({parentId:null,mensaje:'',encuesta:null,likes:0,dislikes:0,tomates:0,color:COLORS[Math.floor(Math.random()*COLORS.length)],fecha:firebase.database.ServerValue.TIMESTAMP,...data,uid:ME.uid,autor:ME.nombre})
     .catch(()=>toast('No se pudo enviar. Intenta de nuevo.'));
 }
 
 function addComment(parentId){
-  const uEl=parentId?$('user-'+parentId):$('username'), tEl=parentId?$('text-'+parentId):$('commentText');
-  const autor=clean(uEl.value,24)||'Anónimo', mensaje=clean(tEl.value,500);
+  const tEl=parentId?$('text-'+parentId):$('commentText');
+  const mensaje=clean(tEl.value,500);
   if(!mensaje){toast('Escribe algo primero');return}
   if(!canPost())return;
-  ls.set('nick',autor==='Anónimo'?'':autor);
-  post({autor,mensaje,parentId:parentId||null});
+  post({mensaje,parentId:parentId||null});
   tEl.value='';grow(tEl);
   if(parentId){ui.boxes.delete(parentId);ui.replies.add(parentId);render()}else $('cnt').textContent='0';
 }
@@ -304,7 +345,7 @@ $('pollOpts').addEventListener('keydown',e=>{
 });
 $('pollTheme').addEventListener('input',e=>$('pcnt').textContent=e.target.value.length);
 function resetPoll(){$('pollOpts').innerHTML='';addOpt();addOpt();$('pollTheme').value='';$('pcnt').textContent='0'}
-function openPoll(){if(!$('pollUser').value)$('pollUser').value=$('username').value.trim();$('pollModal').classList.add('open');$('pollTheme').focus()}
+function openPoll(){$('pollModal').classList.add('open');$('pollTheme').focus()}
 function closePoll(){$('pollModal').classList.remove('open')}
 $('pollOpen').onclick=openPoll;$('pollCancel').onclick=closePoll;$('pollX').onclick=closePoll;$('addOpt').onclick=()=>addOpt(true);
 $('pollModal').addEventListener('click',e=>{if(e.target===$('pollModal'))closePoll()});
@@ -315,7 +356,7 @@ $('pollSend').onclick=()=>{
   document.querySelectorAll('.p-opt').forEach(el=>{const t=clean(el.value,40);if(t)opciones['opt_'+(i++)]={texto:t,votos:0}});
   if(i<2){toast('La encuesta necesita al menos 2 opciones');return}
   if(!canPost())return;
-  post({autor:clean($('pollUser').value,24)||'Anónimo',encuesta:{pregunta,opciones}});
+  post({encuesta:{pregunta,opciones}});
   closePoll();resetPoll();
 };
 resetPoll();
@@ -369,7 +410,6 @@ function render(){
         ${rs.length?`<button class="act rep" data-a="replies" data-id="${id}">👁 Ver ${rs.length}</button>`:''}
       </div>
       <div class="rbox ${ui.boxes.has(p.id)?'open':''}" id="box-${id}">
-        <input id="user-${id}" placeholder="Tu nick..." maxlength="24" value="${esc(ls.get('nick')||'')}">
         <textarea id="text-${id}" rows="2" maxlength="500" placeholder="Tu respuesta..."></textarea>
         <div class="row"><button class="poll-btn emo" type="button" data-a="emoji" data-target="text-${id}" aria-label="Emojis">😊</button><button class="btn" data-a="reply" data-id="${id}">Enviar respuesta</button></div>
       </div></div></div>
@@ -411,11 +451,13 @@ function toggleMenu(force){
 $('menuBtn').onclick=()=>toggleMenu();$('overlay').onclick=()=>toggleMenu(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){toggleMenu(false);closePoll();closeLb()}});
 
+function startChat(){
 ref.limitToLast(300).on('value',snap=>{
   DATA=[];snap.forEach(c=>{const d=c.val();if(d&&typeof d==='object'){d.id=c.key;DATA.push(d)}});
   render();
 },()=>{$('list').innerHTML='<p class="none">No se pudieron cargar los comentarios. Recarga la página.</p>'});
 
+}
 db.ref('.info/connected').on('value',s=>{const on=s.val()===true;$('dot').classList.toggle('on',on);$('statusTxt').textContent=on?'En línea':'Reconectando…'});
 setInterval(()=>{if(DATA.length&&!document.activeElement?.closest('.rbox'))render()},60000);
 
@@ -668,16 +710,15 @@ const tick=()=>$('clock').textContent=new Date().toLocaleTimeString([],{hour:'2-
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redoF():undo()}
     else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redoF()}
   });
-  $('dNick').value=ls.get('nick')||'';
+  
   $('dSend').onclick=()=>{
     if(!dirty)return toast('Dibuja algo primero 🎨');
     if(Date.now()-num(ls.get('lastDraw'))<30000)return toast('Espera un poco antes de enviar otro dibujo');
     let img=cv.toDataURL('image/png');
     for(const q of [.85,.7,.55]){if(img.length<=140000)break;img=cv.toDataURL('image/jpeg',q)}
     if(img.length>140000)return toast('El dibujo pesa demasiado, simplifícalo');
-    const autor=clean($('dNick').value,24)||'Anónimo';
-    $('dSend').disabled=true;ls.set('lastDraw',Date.now());
-    db.ref('pendientes').push({autor,titulo:clean($('dTitle').value,40)||'Sin título',img,fecha:firebase.database.ServerValue.TIMESTAMP})
+        $('dSend').disabled=true;ls.set('lastDraw',Date.now());
+    db.ref('pendientes').push({uid:ME.uid,autor:ME.nombre,titulo:clean($('dTitle').value,40)||'Sin título',img,fecha:firebase.database.ServerValue.TIMESTAMP})
       .then(()=>{toast('¡Enviado! Se publicará cuando sea aprobado ✅');blank();hist=[ctx.getImageData(0,0,W,H)];redo=[];dirty=false;$('dTitle').value=''})
       .catch(()=>{ls.del('lastDraw');toast('No se pudo enviar. Intenta de nuevo.')})
       .finally(()=>$('dSend').disabled=false);
@@ -699,10 +740,12 @@ function renderGal(){
   $('gal').innerHTML=recent.length?recent.map(d=>fig(d)).join(''):'<p class="none">Aún no hay dibujos aprobados. ¡Dibuja el primero! 🎨</p>';
   $('topw').innerHTML=top.length?top.map((d,i)=>fig(d,['🥇','🥈','🥉'][i])).join(''):'<p class="none">Aún no hay estrellas esta semana. ¡Dale ⭐ a tus dibujos favoritos!</p>';
 }
+function startGal(){
 db.ref('dibujos').limitToLast(30).on('value',s=>{
   GA=[];s.forEach(c=>{const d=c.val();if(d&&typeof d.img==='string'&&d.img.length<150000&&OKIMG.test(d.img)){d.id=c.key;GA.push(d);GAL[d.id]=d}});
   GA.sort((x,y)=>when(y)-when(x));renderGal();
 },()=>{$('gal').innerHTML='<p class="none">No se pudo cargar la galería.</p>';$('topw').innerHTML=''});
+}
 setInterval(()=>{if(!$('view-galeria').hidden)renderGal()},60000);
 function toggleStar(id){
   const k='st_'+id,on=!ls.get(k);on?ls.set(k,'1'):ls.del(k);
@@ -739,6 +782,81 @@ $('lbDl').onclick=()=>{
   const a=document.createElement('a');a.href=d.img;a.download=((clean(d.titulo,40)||'dibujo').replace(/[^\w\- ]/g,'').trim().replace(/\s+/g,'_')||'dibujo')+'_nala.'+ext;
   document.body.appendChild(a);a.click();a.remove();
 };
+/* Cuentas */
+const NAME_RE=/^[a-z0-9_]{3,20}$/;
+const mail=(k,m)=>k+'.'+m+'@nalavoid.invalid';
+const LOCK=['.container','.taskbar','.drawer','#mascot'].map(q=>document.querySelector(q));
+let mode='in',busy=false,started=false,banned=false,watching=null;
+LOCK.forEach(e=>e.inert=true);
+const gErr=t=>$('gErr').textContent=t||'';
+function setMode(m,name){
+  mode=m;gErr('');$('gform').hidden=false;$('gPass2').hidden=m!=='up';
+  $('tIn').classList.toggle('on',m==='in'&&!name);$('tUp').classList.toggle('on',m==='up');$('tLast').classList.toggle('on',!!name);
+  $('gUser').value=name||'';$('gUser').hidden=!!name;$('gPass').value=$('gPass2').value='';
+  $('gPass').autocomplete=m==='up'?'new-password':'current-password';
+  (name?$('gPass'):$('gUser')).focus();
+}
+function showLogin(){
+  const last=ls.get('lastUser');
+  $('gate').hidden=false;$('gAuth').hidden=false;$('gOut').hidden=true;$('gMsg').textContent='Para empezar, elige tu usuario';
+  $('tLast').hidden=!last;if(last){$('lastName').textContent=last;$('lastAv').textContent=last[0];$('tInTxt').textContent='Otro usuario'}
+}
+$('tIn').onclick=()=>setMode('in');$('tUp').onclick=()=>setMode('up');$('tLast').onclick=()=>setMode('in',ls.get('lastUser'));
+async function submit(){
+  if(busy)return;
+  const nombre=$('gUser').value.trim(),clave=nombre.toLowerCase(),pass=$('gPass').value;
+  if(!NAME_RE.test(clave))return gErr('Usuario: de 3 a 20 letras, números o _ (sin espacios ni tildes).');
+  if(pass.length<6)return gErr('La contraseña necesita al menos 6 caracteres.');
+  if(mode==='up'&&pass!==$('gPass2').value)return gErr('Las contraseñas no coinciden.');
+  busy=true;$('gGo').disabled=true;gErr('');
+  try{
+    const found=(await db.ref('nombres/'+clave).once('value')).val();
+    if(mode==='in'){
+      if(!found)throw{code:'bad'};
+      await auth.signInWithEmailAndPassword(mail(clave,found.m),pass);
+    }else{
+      if(found)throw{code:'taken'};
+      const m=[...crypto.getRandomValues(new Uint8Array(6))].map(v=>v.toString(16).padStart(2,'0')).join('');
+      const {user}=await auth.createUserWithEmailAndPassword(mail(clave,m),pass);
+      try{
+        await db.ref().update({['usuarios/'+user.uid]:{nombre,clave,creado:firebase.database.ServerValue.TIMESTAMP},['nombres/'+clave]:{uid:user.uid,m}});
+      }catch(e){await user.delete().catch(()=>{});throw{code:'taken'}}
+    }
+    busy=false;await enter(auth.currentUser);
+  }catch(e){
+    const c=e&&e.code;
+    gErr(c==='taken'?'Ese usuario ya está registrado. Elige otro.':c==='auth/too-many-requests'?'Demasiados intentos. Espera unos minutos.':c==='auth/network-request-failed'?'Sin conexión. Revisa tu internet.':mode==='in'?'Usuario o contraseña incorrectos.':'No se pudo crear la cuenta. Intenta de nuevo.');
+  }finally{busy=false;$('gGo').disabled=false}
+}
+$('gGo').onclick=submit;
+$('gform').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit()}});
+const logout=()=>auth.signOut().then(()=>location.reload());
+$('logout').onclick=logout;$('gOut').onclick=logout;
+
+function showBan(b){
+  banned=true;LOCK.forEach(e=>e.inert=true);closePoll();closeLb();closeEmoji();
+  $('gate').hidden=false;$('gAuth').hidden=true;$('gOut').hidden=false;
+  $('gMsg').textContent='Tu cuenta está baneada';
+  gErr(b.motivo?'Motivo: '+b.motivo:'Un moderador bloqueó el acceso de esta cuenta.');
+}
+async function enter(u){
+  if(!u||watching===u.uid)return;
+  watching=u.uid;
+  try{
+    const p=(await db.ref('usuarios/'+u.uid).once('value')).val();
+    if(!p){await auth.signOut();watching=null;showLogin();gErr('Esta cuenta fue eliminada o no se completó el registro.');return}
+    ME={uid:u.uid,nombre:p.nombre};
+    db.ref('baneados/'+u.uid).on('value',s=>{
+      if(s.exists())return showBan(s.val());
+      if(banned)return location.reload();
+      ls.set('lastUser',ME.nombre);$('meName').textContent=ME.nombre;
+      document.querySelectorAll('.meN').forEach(e=>e.textContent=ME.nombre);
+      $('gate').hidden=true;LOCK.forEach(e=>e.inert=false);
+      if(!started){started=true;startChat();startGal()}
+    });
+  }catch(e){watching=null;$('gMsg').textContent='No se pudo comprobar tu cuenta';gErr('Recarga la página para intentarlo otra vez.')}
+}
+auth.onAuthStateChanged(u=>{if(busy)return;u?enter(u):showLogin()});
 </script>
 </body>
 </html>
