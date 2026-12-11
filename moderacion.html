@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com https://*.firebaseio.com https://*.firebasedatabase.app; connect-src https://*.googleapis.com https://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebaseio.com wss://*.firebasedatabase.app; frame-src https://*.firebaseio.com https://*.firebasedatabase.app https://*.firebaseapp.com; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Moderación | NALA VOID</title>
+<style>
+:root{--bg:#07070d;--card:#12121e;--line:#262638;--ac:#8b6dff;--mut:#8a8aa0;--ok:#43e97b;--no:#ff4d4d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f2f2f7;font-family:'Segoe UI',system-ui,sans-serif;line-height:1.4}
+button,input,select{font:inherit;color:inherit}
+.bar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px;background:rgba(11,11,20,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar h1{margin:0;font-size:1.05rem}.bar h1 span{color:var(--ac)}
+.bar .right{display:flex;align-items:center;gap:12px}
+.wrap{max-width:920px;margin:0 auto;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.narrow{max-width:380px;margin:40px auto}
+input,select{width:100%;padding:11px 12px;margin-bottom:10px;border-radius:10px;border:1px solid var(--line);background:#07070d;color:#fff}
+select{width:auto;margin:0}
+input:focus,select:focus{outline:2px solid var(--ac);border-color:transparent}
+button{border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer;transition:filter .15s,transform .1s}
+button:hover{filter:brightness(1.15)}button:active{transform:scale(.97)}
+.go{background:var(--ac);color:#fff}.ok{background:var(--ok);color:#000}.no{background:var(--no);color:#fff}.sec{background:#2a2a3c;color:#fff}
+.meta{font-size:.82rem;color:var(--mut)}.none{color:#666;text-align:center;padding:18px 0;margin:0}
+#err{color:#ff7b7b;font-size:.85rem;min-height:1em;margin:6px 0 0}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.tab{background:none;color:var(--mut);border-radius:8px 8px 0 0;white-space:nowrap;padding:10px 16px;border-bottom:3px solid transparent}
+.tab.on{color:#fff;border-bottom-color:var(--ac);background:rgba(139,109,255,.1)}
+.pill{display:inline-block;min-width:22px;padding:1px 8px;border-radius:99px;background:#2a2a3c;font-size:.75rem;font-weight:800;text-align:center;vertical-align:middle}
+.pill.hot{background:var(--no)}
+.tabp{display:none}.tabp.on{display:block}
+h2{font-size:1rem;margin:26px 0 12px;display:flex;align-items:center;gap:8px}.tabp>h2:first-child{margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}.grid .none{grid-column:1/-1}
+.item{margin:0}.item b{display:block}
+.item img{width:100%;display:block;background:#fff;border-radius:8px;margin:10px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.list{max-height:520px;overflow-y:auto;padding-right:4px}
+.user{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;margin-bottom:8px}
+.user>div:first-child{min-width:0;flex:1}
+.tag{color:var(--no);font-size:.75rem;font-weight:800;margin-left:6px}
+.danger{border-color:rgba(255,77,77,.35)}
+.mm{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}.mm[hidden]{display:none}.mm .card{max-width:420px;width:100%;margin:0}
+</style>
+</head>
+<body>
+<header class="bar"><h1>🛡️ Moderación <span>NALA VOID</span></h1><div class="right" id="barR" hidden><span class="meta" id="who"></span><button class="sec" id="out" type="button">Salir</button></div></header>
+<main class="wrap">
+  <section id="login" class="card narrow">
+    <input id="em" type="email" placeholder="Correo" autocomplete="username">
+    <input id="pw" type="password" placeholder="Contraseña" autocomplete="current-password">
+    <button class="go" id="go" type="button" style="width:100%">Entrar</button>
+    <p id="err"></p>
+  </section>
+  <section id="panel" hidden>
+    <p id="perm" class="meta" style="color:#ff7b7b"></p>
+    <nav class="tabs" id="tabs">
+      <button class="tab on" data-t="pend" type="button">📥 Pendientes <span class="pill" id="tbp">0</span></button>
+      <button class="tab" data-t="msgs" type="button">💬 Mensajes</button>
+      <button class="tab" data-t="users" type="button">👥 Usuarios</button>
+      <button class="tab" data-t="pub" type="button">🖼️ Publicados</button>
+      <button class="tab" data-t="clean" type="button">🧹 Limpieza</button>
+    </nav>
+
+    <div class="tabp on" data-t="pend">
+      <h2>Pendientes de revisión <span class="pill" id="np">0</span></h2>
+      <div id="pend" class="grid"><p class="none">Cargando…</p></div>
+    </div>
+
+    <div class="tabp" data-t="msgs">
+      <h2>Mensajes recientes <span class="pill" id="nc">0</span></h2>
+      <input id="qc" type="search" placeholder="Buscar mensaje o usuario" maxlength="40" autocomplete="off">
+      <div id="msgs" class="list"></div>
+    </div>
+
+    <div class="tabp" data-t="users">
+      <h2>Silenciados ahora <span class="pill" id="nm">0</span></h2>
+      <div id="mutes"></div>
+      <h2>Baneados <span class="pill" id="nb">0</span></h2>
+      <div id="bans"></div>
+      <h2>Usuarios registrados <span class="pill" id="nu">0</span></h2>
+      <input id="q" type="search" placeholder="Buscar usuario" maxlength="20" autocomplete="off">
+      <div id="users" class="list"></div>
+    </div>
+
+    <div class="tabp" data-t="pub">
+      <h2>Dibujos publicados</h2>
+      <div id="pub" class="grid"></div>
+    </div>
+
+    <div class="tabp" data-t="clean">
+      <h2>Limpieza</h2>
+      <div class="card danger">
+        <p class="meta">Borrar de golpe. No se puede deshacer.</p>
+        <div class="row"><select id="days"><option value="1">1 día</option><option value="3">3 días</option><option value="7" selected>7 días</option><option value="30">30 días</option></select><button class="no" data-w="old" type="button">Borrar comentarios con más de esos días</button></div>
+        <div class="row" style="margin-top:12px"><button class="no" data-w="allc" type="button">Borrar TODOS los comentarios</button><button class="no" data-w="pend" type="button">Vaciar pendientes</button><button class="no" data-w="pub" type="button">Borrar TODOS los dibujos publicados</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="mm" id="mm" hidden><div class="card">
+  <b id="mTitle"></b>
+  <p class="meta">Mientras dure el silencio no podrá publicar, dibujar ni votar. Verá el motivo.</p>
+  <select id="mDur" style="margin-bottom:10px"><option value="5">5 minutos</option><option value="30">30 minutos</option><option value="60">1 hora</option><option value="360">6 horas</option><option value="1440" selected>1 día</option><option value="4320">3 días</option><option value="10080">7 días</option><option value="43200">30 días</option></select>
+  <input id="mWhy" placeholder="Motivo (lo verá el usuario)" maxlength="100" autocomplete="off">
+  <div class="row"><button class="no" id="mOk" type="button">Silenciar</button><button class="sec" id="mCancel" type="button">Cancelar</button></div>
+</div></div>
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyBC7wlVO4LlCGl9eT_5xuRdouEnb-Oyw0Y",
+  authDomain:"nalacriticas2.firebaseapp.com",
+  databaseURL:"https://nalacriticas2-default-rtdb.firebaseio.com",
+  projectId:"nalacriticas2"
+});
+const db=firebase.database(),auth=firebase.auth(),$=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const OK=/^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+\/=]+$/;
+let PEND={},USERS={},BANS={},PUB={},COM={},MUTES={};
+
+/* Pestañas */
+function tab(t){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('.tabp').forEach(p=>p.classList.toggle('on',p.dataset.t===t))}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)tab(b.dataset.t)});
+
+const login=()=>{$('err').textContent='';auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value).catch(()=>$('err').textContent='Correo o contraseña incorrectos')};
+$('go').onclick=login;$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+$('out').onclick=()=>auth.signOut();
+
+function card(id,d,buttons){
+  const img=typeof d.img==='string'&&d.img.length<150000&&OK.test(d.img)?`<img src="${d.img}" alt="">`:'<p class="none">(imagen inválida)</p>';
+  return`<div class="card item"><b>${esc(String(d.titulo||'Sin título').slice(0,40))}</b><span class="meta">por ${esc(String(d.autor||'').slice(0,24))} · ${new Date(Number(d.fecha)||0).toLocaleString()}</span>${img}<div class="row">${[...buttons,...(d.uid?[['mute','⏱ Silenciar','sec'],['ban','⛔ Banear','sec']]:[])].map(([a,t,c])=>`<button class="${c}" data-a="${a}" data-id="${esc(id)}">${t}</button>`).join('')}</div></div>`;
+}
+const perm=()=>$('perm').textContent='Esta cuenta no tiene permiso de moderador (revisa el UID en las reglas).';
+
+const btn=(a,t,c,id)=>`<button class="${c}" data-u="${a}" data-id="${esc(id)}">${t}</button>`;
+function drawUsers(){
+  const q=$('q').value.trim().toLowerCase(),ids=Object.keys(USERS).sort((a,b)=>(USERS[b].creado||0)-(USERS[a].creado||0));
+  const shown=ids.filter(i=>String(USERS[i].clave||'').includes(q));
+  $('nu').textContent=ids.length;$('nb').textContent=Object.keys(BANS).length;
+  $('users').innerHTML=shown.length?shown.map(i=>`<div class="card user"><div><b>${esc(USERS[i].nombre)}</b>${BANS[i]?'<span class="tag">baneado</span>':''}${isMuted(i)?'<span class="tag">silenciado</span>':''}<div class="meta">desde ${new Date(Number(USERS[i].creado)||0).toLocaleString()}</div></div><div class="row">${isMuted(i)?btn('unmute','🔊 Quitar silencio','ok',i):btn('mute','⏱ Silenciar','sec',i)}${BANS[i]?btn('unban','✅ Desbanear','ok',i):btn('ban','⛔ Banear','sec',i)}${btn('kill','🗑 Eliminar','no',i)}</div></div>`).join(''):'<p class="none">No hay usuarios.</p>';
+  const b=Object.keys(BANS);
+  $('bans').innerHTML=b.length?b.map(i=>`<div class="card user"><div><b>${esc(BANS[i].nombre)}</b><div class="meta">${new Date(Number(BANS[i].fecha)||0).toLocaleString()}${BANS[i].motivo?' · '+esc(BANS[i].motivo):''}</div></div>${btn('unban','✅ Desbanear','ok',i)}</div>`).join(''):'<p class="none">Nadie está baneado.</p>';
+}
+$('q').addEventListener('input',drawUsers);
+
+/* Rutas a borrar: todo lo que publicó un usuario (y las respuestas a sus mensajes) */
+async function contentOf(uid){
+  const up={},[c,p,d]=await Promise.all(['comentarios','pendientes','dibujos'].map(n=>db.ref(n).once('value'))),mine=new Set();
+  c.forEach(x=>{if(x.val().uid===uid)mine.add(x.key)});
+  c.forEach(x=>{if(mine.has(x.key)||mine.has(x.val().parentId))up['comentarios/'+x.key]=null});
+  p.forEach(x=>{if(x.val().uid===uid)up['pendientes/'+x.key]=null});
+  d.forEach(x=>{if(x.val().uid===uid)up['dibujos/'+x.key]=null});
+  return up;
+}
+async function ban(uid,nombre){
+  const motivo=prompt('Banear a '+nombre+'. Motivo (lo verá el usuario, puede quedar vacío):','');
+  if(motivo===null)return;
+  const wipe=confirm('¿Borrar también sus comentarios y dibujos?\n\nAceptar: banear y borrar.\nCancelar: solo banear.');
+  const up=wipe?await contentOf(uid):{};
+  up['baneados/'+uid]={nombre,motivo:motivo.trim().slice(0,100),fecha:firebase.database.ServerValue.TIMESTAMP};
+  await db.ref().update(up);
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-u]');if(!b)return;const id=b.dataset.id,a=b.dataset.u,u=USERS[id];
+  try{
+    if(a==='unban'){if(confirm('¿Desbanear? Podrá volver a entrar.'))await db.ref('baneados/'+id).remove()}
+    else if(a==='ban'&&u)await ban(id,u.nombre);
+    else if(a==='mute'&&u)openMute(id,u.nombre);
+    else if(a==='unmute'){if(confirm('¿Quitar el silencio?'))await db.ref('silenciados/'+id).remove()}
+    else if(a==='cdel'){if(confirm('¿Borrar este mensaje y sus respuestas?'))await delMsg(id)}
+    else if(a==='cmute')openMute(id,(u&&u.nombre)||'usuario');
+    else if(a==='cban')await ban(id,(u&&u.nombre)||'usuario');
+    else if(a==='kill'&&u){
+      if(!confirm('¿Eliminar la cuenta de '+u.nombre+' y todo lo que publicó? El nombre quedará libre. No se puede deshacer.'))return;
+      const up=await contentOf(id);
+      up['usuarios/'+id]=null;up['nombres/'+u.clave]=null;up['baneados/'+id]=null;up['eliminados/'+id]=true;
+      await db.ref().update(up);
+    }
+  }catch(err){alert('No se pudo completar la acción.')}
+});
+
+const isMuted=i=>MUTES[i]&&Number(MUTES[i].hasta)>Date.now();
+const fmt=t=>new Date(Number(t)||0).toLocaleString();
+function drawMutes(){
+  const ids=Object.keys(MUTES).filter(isMuted);$('nm').textContent=ids.length;
+  $('mutes').innerHTML=ids.length?ids.map(i=>`<div class="card user"><div><b>${esc(MUTES[i].nombre)}</b><div class="meta">hasta ${fmt(MUTES[i].hasta)}${MUTES[i].motivo?' · '+esc(MUTES[i].motivo):''}</div></div>${btn('unmute','🔊 Quitar silencio','ok',i)}</div>`).join(''):'<p class="none">Nadie está silenciado.</p>';
+}
+function drawMsgs(){
+  const q=$('qc').value.trim().toLowerCase();
+  const ids=Object.keys(COM).reverse().filter(i=>{const d=COM[i]||{};return !q||String(d.autor||'').toLowerCase().includes(q)||String(d.mensaje||'').toLowerCase().includes(q)});
+  $('nc').textContent=Object.keys(COM).length;
+  $('msgs').innerHTML=ids.length?ids.map(i=>{
+    const d=COM[i]||{},txt=d.encuesta?'📊 '+String(d.encuesta.pregunta||''):String(d.mensaje||'');
+    return`<div class="card user"><div><b>${esc(String(d.autor||'').slice(0,24))}</b> <span class="meta">${fmt(d.fecha)}${d.parentId?' · respuesta':''}</span><div style="word-break:break-word">${esc(txt.slice(0,300))}</div></div><div class="row">${btn('cdel','🗑 Borrar','no',i)}${d.uid?btn('cmute','⏱ Silenciar','sec',d.uid)+btn('cban','⛔ Banear','sec',d.uid):''}</div></div>`;
+  }).join(''):'<p class="none">No hay mensajes.</p>';
+}
+$('qc').addEventListener('input',drawMsgs);
+async function delMsg(id){
+  const s=await db.ref('comentarios').once('value'),up={};up['comentarios/'+id]=null;
+  s.forEach(c=>{if((c.val()||{}).parentId===id)up['comentarios/'+c.key]=null});
+  await db.ref().update(up);
+}
+let muteTarget=null;
+function openMute(uid,nombre){muteTarget={uid,nombre};$('mTitle').textContent='Silenciar a '+nombre;$('mWhy').value='';$('mm').hidden=false}
+$('mCancel').onclick=()=>{$('mm').hidden=true};
+$('mOk').onclick=async()=>{
+  if(!muteTarget)return;const t=muteTarget,mins=+$('mDur').value;
+  try{
+    await db.ref('silenciados/'+t.uid).set({nombre:t.nombre,motivo:$('mWhy').value.trim().slice(0,100),hasta:Date.now()+mins*60000,fecha:firebase.database.ServerValue.TIMESTAMP});
+    $('mm').hidden=true;
+  }catch(e){alert('No se pudo silenciar.')}
+};
+setInterval(()=>{if(!$('panel').hidden){drawMutes();drawUsers()}},30000);
+
+auth.onAuthStateChanged(u=>{
+  $('login').hidden=!!u;$('panel').hidden=!u;$('barR').hidden=!u;
+  ['pendientes','dibujos','usuarios','baneados','silenciados','comentarios'].forEach(p=>db.ref(p).off());
+  if(!u){$('pw').value='';return}
+  $('who').textContent=u.email;$('perm').textContent='';
+  db.ref('usuarios').on('value',s=>{USERS=s.val()||{};drawUsers()},perm);
+  db.ref('baneados').on('value',s=>{BANS=s.val()||{};drawUsers()},perm);
+  db.ref('silenciados').on('value',s=>{MUTES=s.val()||{};drawMutes();drawUsers()},perm);
+  db.ref('comentarios').limitToLast(100).on('value',s=>{COM={};s.forEach(c=>{COM[c.key]=c.val()});drawMsgs()},perm);
+  db.ref('pendientes').on('value',s=>{
+    PEND={};s.forEach(c=>{PEND[c.key]=c.val()});const ids=Object.keys(PEND).reverse();
+    $('np').textContent=$('tbp').textContent=ids.length;$('tbp').classList.toggle('hot',ids.length>0);
+    $('pend').innerHTML=ids.length?ids.map(i=>card(i,PEND[i],[['ok','✅ Aprobar','ok'],['no','🗑 Rechazar','no']])).join(''):'<p class="none">No hay dibujos pendientes.</p>';
+  },perm);
+  db.ref('dibujos').limitToLast(60).on('value',s=>{
+    const a=[];s.forEach(c=>{a.push([c.key,c.val()])});a.reverse();PUB=Object.fromEntries(a);
+    $('pub').innerHTML=a.length?a.map(([i,d])=>card(i,d,[['del','🗑 Quitar de la galería','no']])).join(''):'<p class="none">Aún no hay publicados.</p>';
+  },perm);
+});
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;const id=b.dataset.id,a=b.dataset.a,d=PEND[id];
+  if(a==='mute'){const x=d||PUB[id];if(x&&x.uid)openMute(x.uid,x.autor);return}
+  if(a==='ban'){const x=d||PUB[id];if(x&&x.uid)ban(x.uid,x.autor).catch(()=>alert('No se pudo completar la acción.'));return}
+  const fail=()=>alert('No se pudo completar la acción.');
+  if(a==='ok'&&d){db.ref().update({['dibujos/'+id]:{...(d.uid?{uid:d.uid}:{}),autor:d.autor,titulo:d.titulo,img:d.img,fecha:d.fecha,aprobado:firebase.database.ServerValue.TIMESTAMP,estrellas:0},['pendientes/'+id]:null}).catch(fail)}
+  else if(a==='no'){if(confirm('¿Rechazar y borrar este dibujo?'))db.ref('pendientes/'+id).remove().catch(fail)}
+  else if(a==='del'){if(confirm('¿Quitar este dibujo de la galería?'))db.ref('dibujos/'+id).remove().catch(fail)}
+});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-w]');if(!b)return;const w=b.dataset.w;
+  const ask=t=>confirm(t)&&confirm('¿Seguro? Esto no se puede deshacer.');
+  try{
+    if(w==='old'){
+      const days=+$('days').value;if(!ask('¿Borrar los comentarios con más de '+days+' día(s)?'))return;
+      const s=await db.ref('comentarios').once('value'),lim=Date.now()-days*864e5,gone=new Set(),up={};
+      s.forEach(c=>{const d=c.val()||{};if(!d.parentId&&Number(d.fecha)<lim){gone.add(c.key);up['comentarios/'+c.key]=null}});
+      s.forEach(c=>{const d=c.val()||{};if(d.parentId&&(gone.has(d.parentId)||Number(d.fecha)<lim))up['comentarios/'+c.key]=null});
+      const n=Object.keys(up).length;if(n)await db.ref().update(up);alert('Borrados: '+n);
+    }
+    else if(w==='allc'){if(ask('¿Borrar TODOS los comentarios?'))await db.ref('comentarios').remove()}
+    else if(w==='pend'){if(ask('¿Vaciar todos los dibujos pendientes?'))await db.ref('pendientes').remove()}
+    else if(w==='pub'){if(ask('¿Borrar TODOS los dibujos publicados?'))await db.ref('dibujos').remove()}
+  }catch(err){alert('No se pudo completar la acción.')}
+});
+</script>
+</body>
+</html>
