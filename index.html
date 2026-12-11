@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com https://*.firebaseio.com https://*.firebasedatabase.app; connect-src https://*.googleapis.com https://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebaseio.com wss://*.firebasedatabase.app; frame-src https://*.firebaseio.com https://*.firebasedatabase.app https://*.firebaseapp.com; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://*.firebaseio.com https://*.firebasedatabase.app; connect-src https://*.googleapis.com https://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebaseio.com wss://*.firebasedatabase.app; frame-src https://*.firebaseio.com https://*.firebasedatabase.app https://*.firebaseapp.com; style-src 'unsafe-inline'; media-src 'self';): img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>NALA VOID | FAN PAGE</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🌀%3C/text%3E%3C/svg%3E">
@@ -704,7 +704,7 @@ addEventListener('scroll',placePop,{passive:true});addEventListener('resize',pla
       if(f<frames)requestAnimationFrame(step);else{X=x;Y=baseY;m.style.top=baseY+'px';m.classList.remove('walk');setImg(false);schedule()}
     })();
   }
-  const init=()=>{restore();launch(0,0)};
+  const window.NALA={launch,setFace,busy:()=>held||flying}; init=()=>{restore();launch(0,0)};
   addEventListener('resize',()=>{if(!held){restore();launch(0,0)}});
   if(img.complete&&img.naturalWidth)init();else img.addEventListener('load',init,{once:true});
 })();
@@ -1109,5 +1109,6 @@ async function enter(u){
 }
 auth.onAuthStateChanged(u=>{if(busy)return;u?enter(u):showLogin()});
 </script>
+<script src="extras.js"></script>
 </body>
 </html>
