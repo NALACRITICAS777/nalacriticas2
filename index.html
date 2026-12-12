@@ -204,6 +204,10 @@ button:not(:disabled):active{transform:translateY(1px) scale(.98)}
 @media(max-width:560px){.xcols,.grow{grid-template-columns:3fr 1fr}.xcols span:nth-child(2),.xcols span:nth-child(4),.grow>span:nth-child(2),.grow>span:nth-child(4){display:none}}
 @media(max-width:640px){.g-mid{grid-template-columns:1fr;gap:20px;align-content:center}.g-brand{text-align:center}.g-line{display:none}.g-side{margin:0 auto}.gform{padding-left:10px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.plink{background:none;border:0;padding:0;color:inherit;font:inherit;font-weight:inherit;cursor:pointer;text-align:left}.plink:hover{text-decoration:underline}
+.qt{display:block;max-width:100%;text-align:left;font-size:.72rem;color:var(--muted);border:0;border-left:2px solid var(--u);padding:3px 8px;margin:4px 0;cursor:pointer;background:rgba(255,255,255,.05);border-radius:0 6px 6px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qt:hover{color:#fff}
+.mn{color:var(--u);font-weight:700}.rsn{display:block;font-size:.72rem;color:var(--muted);font-style:italic;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ract{display:flex;flex-wrap:wrap;gap:12px;margin-top:2px}.reply .rr.up{color:var(--kick)}.reply .rr.tom{color:var(--tomato)}.reply.hl{animation:hl 1.5s ease-out}
 </style>
 </head>
 <body>
@@ -402,9 +406,9 @@ function addComment(parentId){
   const mensaje=clean(tEl.value,500);
   if(!mensaje){toast('Escribe algo primero');return}
   if(!canPost())return;
-  post({mensaje,parentId:parentId||null});
+  post({mensaje,parentId:parentId||null,...(parentId&&ui.rid[parentId]?{replyTo:ui.rid[parentId]}:{})});
   tEl.value='';grow(tEl);
-  if(parentId){ui.boxes.delete(parentId);ui.rto[parentId]=null;ui.hide.delete(parentId);render()}else $('cnt').textContent='0';
+  if(parentId){ui.boxes.delete(parentId);ui.rto[parentId]=null;ui.rid[parentId]=null;ui.hide.delete(parentId);ui.more.add(parentId);render()}else $('cnt').textContent='0';
 }
 $('sendBtn').onclick=()=>addComment(null);
 
@@ -465,8 +469,8 @@ function votePoll(id,key){
 }
 
 /* Render */
-const ui={hide:new Set(),boxes:new Set(),min:new Set(),rto:{}};
-function who(p){const f=okFoto(p.foto),i=okIns(p.insignia),e=clean(p.estado,40);return(f?`<img class="cav" src="${f}" alt="">`:'')+esc(clean(p.autor,24))+(i?' '+i:'')+(e?`<span class="est">${esc(e)}</span>`:'')}
+const ui={hide:new Set(),boxes:new Set(),min:new Set(),more:new Set(),rto:{},rid:{}};
+function who(p){const f=okFoto(p.foto),i=okIns(p.insignia),e=clean(p.estado,40);return`<button type="button" class="plink" data-a="prof" data-uid="${esc(p.uid)}">`+(f?`<img class="cav" src="${f}" alt="">`:'')+esc(clean(p.autor,24))+'</button>'+(i?' '+i:'')+(e?`<span class="est">${esc(e)}</span>`:'')}
 let DATA=[];
 
 function pollHtml(p){
@@ -478,6 +482,17 @@ function pollHtml(p){
     return`<button class="opt ${mine===k?'mine':''} ${max>0&&v===max?'lead':''}" data-a="poll" data-id="${esc(p.id)}" data-k="${k}"><span class="bar" style="width:${pc}%"></span><span class="opt-t"><span>${esc(clean(o[k].texto,40))}</span><b>${mine===k?'✓ ':''}${pc}% <small>(${v})</small></b></span></button>`}).join('')+`<div class="poll-total">${total} voto${total===1?'':'s'}</div></div>`;
 }
 
+const fmtText=t=>esc(clean(t,500)).replace(/^@(\S+)/,'<span class="mn">@$1</span>');
+function rtoSnip(p){const t=ui.rid[p.id]&&DATA.find(x=>x.id===ui.rid[p.id]);return t?`<span class="rsn">“${esc(clean(t.mensaje,60))}”</span>`:''}
+function replyHtml(r,pid){
+  const my=ls.get('v_'+r.id),rid=esc(r.id),f=okFoto(r.foto),ins=okIns(r.insignia),t=r.replyTo&&r.replyTo!==pid?DATA.find(x=>x.id===r.replyTo):null;
+  const q=r.replyTo&&r.replyTo!==pid?`<button type="button" class="qt" data-a="goto" data-rid="${esc(r.replyTo)}">↩ ${t?esc(clean(t.autor,24))+': '+esc(clean(t.mensaje,70)):'mensaje eliminado'}</button>`:'';
+  return`<div class="reply" id="r-${rid}" style="--u:${colorOf(r.color)}">${f?`<img class="cav" src="${f}" alt="">`:''}<div class="rb"><div><button type="button" class="plink rn" data-a="prof" data-uid="${esc(r.uid)}">${esc(clean(r.autor,24))}</button>${ins?' '+ins:''}<span class="rt">${ago(r.fecha)}</span></div>${q}<div class="text">${fmtText(r.mensaje)}</div><div class="ract"><button class="rr" type="button" data-a="rto" data-id="${esc(pid)}" data-rid="${rid}" data-to="${esc(clean(r.autor,24))}">↩ Responder</button><button class="rr ${my==='likes'?'up':''}" type="button" data-a="vote" data-id="${rid}" data-t="likes">👍 ${num(r.likes)}</button><button class="rr ${my==='tomates'?'tom':''}" type="button" data-a="vote" data-id="${rid}" data-t="tomates">🍅 ${num(r.tomates)}</button><button class="rr" type="button" data-a="report" data-id="${rid}" title="Reportar" aria-label="Reportar">🚩</button></div></div></div>`;
+}
+function repliesHtml(p,rs){
+  const all=ui.more.has(p.id)||rs.length<=3,shown=all?rs:rs.slice(-3);
+  return(all?'':`<button class="rr" type="button" data-a="more" data-id="${esc(p.id)}">▸ Ver ${rs.length-3} respuestas anteriores</button>`)+shown.map(r=>replyHtml(r,p.id)).join('');
+}
 function render(){
   const list=$('list');
   const drafts={};list.querySelectorAll('input,textarea').forEach(el=>{if(el.id&&el.value)drafts[el.id]=el.value});
@@ -494,15 +509,16 @@ function render(){
         <button class="act ${my==='dislikes'?'down':''}" data-a="vote" data-id="${id}" data-t="dislikes">👎 ${num(p.dislikes)}</button>
         <button class="act ${my==='tomates'?'tom':''}" data-a="vote" data-id="${id}" data-t="tomates">🍅 ${num(p.tomates)}</button>
         <button class="act rep" data-a="box" data-id="${id}">💬 Responder</button>
+        <button class="act" data-a="report" data-id="${id}" title="Reportar mensaje" aria-label="Reportar mensaje">🚩</button>
         ${rs.length?`<button class="act rep" data-a="replies" data-id="${id}">${ui.hide.has(p.id)?'▸ Ver':'▾ Ocultar'} respuestas (${rs.length})</button>`:''}
       </div>
       <div class="rbox ${ui.boxes.has(p.id)?'open':''}" id="box-${id}">
-        <div class="rto"><span>Respondiendo a <b>${esc(ui.rto[p.id]||clean(p.autor,24))}</b></span><button class="x" type="button" data-a="rcancel" data-id="${id}" aria-label="Cancelar">✕</button></div>
+        <div class="rto"><span>Respondiendo a <b>${esc(ui.rto[p.id]||clean(p.autor,24))}</b>${rtoSnip(p)}</span><button class="x" type="button" data-a="rcancel" data-id="${id}" aria-label="Cancelar">✕</button></div>
         <textarea id="text-${id}" rows="2" maxlength="500" placeholder="Escribe tu respuesta…"></textarea>
         <div class="rhelp">Enter envía · Shift+Enter salto de línea · Esc cancela</div>
         <div class="row"><button class="poll-btn emo" type="button" data-a="emoji" data-target="text-${id}" aria-label="Emojis">😊</button><button class="btn sec" type="button" data-a="rcancel" data-id="${id}">Cancelar</button><button class="btn pri" type="button" data-a="reply" data-id="${id}">Responder</button></div>
       </div></div></div>
-      <div class="replies ${ui.hide.has(p.id)?'hide':''}" id="replies-${id}">${rs.map(r=>`<div class="reply" style="--u:${colorOf(r.color)}">${okFoto(r.foto)?`<img class="cav" src="${okFoto(r.foto)}" alt="">`:''}<div class="rb"><div><span class="rn">${esc(clean(r.autor,24))}${okIns(r.insignia)?' '+okIns(r.insignia):''}</span><span class="rt">${ago(r.fecha)}</span></div><div class="text">${esc(clean(r.mensaje,500))}</div><button class="rr" type="button" data-a="rto" data-id="${id}" data-to="${esc(clean(r.autor,24))}">↩ Responder</button></div></div>`).join('')}</div>
+      <div class="replies ${ui.hide.has(p.id)?'hide':''}" id="replies-${id}">${repliesHtml(p,rs)}</div>
     </article>`}).join('');
   Object.entries(drafts).forEach(([k,v])=>{const el=$(k);if(el){el.value=v;if(el.tagName==='TEXTAREA')grow(el)}});
   if(focused&&$(focused))$(focused).focus();
@@ -522,10 +538,10 @@ function renderTop(elId,field,icon){
   });
 }
 
-function closeReply(id){const el=$('text-'+id);if(el)el.value='';ui.boxes.delete(id);ui.rto[id]=null;render()}
-function openReply(id,prefix,to,force){
+function closeReply(id){const el=$('text-'+id);if(el)el.value='';ui.boxes.delete(id);ui.rto[id]=null;ui.rid[id]=null;render()}
+function openReply(id,prefix,to,force,rid){
   if(ui.boxes.has(id)&&!force)return closeReply(id);
-  ui.boxes.add(id);ui.rto[id]=to||null;render();
+  ui.boxes.add(id);ui.rto[id]=to||null;ui.rid[id]=rid||null;render();
   const el=$('text-'+id);if(!el)return;
   if(prefix&&!el.value.startsWith(prefix))el.value=prefix+el.value;
   grow(el);el.focus();el.setSelectionRange(el.value.length,el.value.length);
@@ -542,7 +558,9 @@ $('list').addEventListener('click',e=>{
   if(a==='vote')handleVote(id,b.dataset.t);
   else if(a==='poll')votePoll(id,b.dataset.k);
   else if(a==='box')openReply(id);
-  else if(a==='rto')openReply(id,'@'+b.dataset.to+' ',b.dataset.to,true);
+  else if(a==='rto')openReply(id,'@'+b.dataset.to+' ',b.dataset.to,true,b.dataset.rid);
+  else if(a==='more'){ui.more.add(id);render()}
+  else if(a==='goto'){const t=DATA.find(x=>x.id===b.dataset.rid);if(t&&t.parentId){ui.more.add(t.parentId);ui.hide.delete(t.parentId);render()}const el=$('r-'+b.dataset.rid);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),1600)}}
   else if(a==='rcancel')closeReply(id);
   else if(a==='replies'){ui.hide.has(id)?ui.hide.delete(id):ui.hide.add(id);render()}
   else if(a==='min'){ui.min.has(id)?ui.min.delete(id):ui.min.add(id);$('msg-'+id).classList.toggle('min')}
