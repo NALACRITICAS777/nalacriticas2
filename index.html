@@ -382,7 +382,7 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');cle
 function ago(f){const d=Math.floor((Date.now()-num(f))/1000);if(d<60)return'ahora';if(d<3600)return'hace '+Math.floor(d/60)+'m';if(d<86400)return'hace '+Math.floor(d/3600)+'h';return'hace '+Math.floor(d/86400)+'d'}
 
 /* Anti-spam del lado del cliente (la protección real va en las reglas de Firebase) */
-const COOLDOWN=8000;
+const COOLDOWN=3000;
 let MUTE=null,muteT=0;
 function muted(){if(MUTE&&MUTE.hasta>Date.now()){toast('Estás silenciado hasta '+new Date(MUTE.hasta).toLocaleString()+(MUTE.motivo?'. Motivo: '+MUTE.motivo:''));return true}return false}
 function paintMute(){
