@@ -58,6 +58,7 @@ h2{font-size:1rem;margin:26px 0 12px;display:flex;align-items:center;gap:8px}.ta
     <p id="perm" class="meta" style="color:#ff7b7b"></p>
     <nav class="tabs" id="tabs">
       <button class="tab on" data-t="pend" type="button">📥 Pendientes <span class="pill" id="tbp">0</span></button>
+      <button class="tab" data-t="rep" type="button">🚩 Reportes <span class="pill" id="trp">0</span></button>
       <button class="tab" data-t="msgs" type="button">💬 Mensajes</button>
       <button class="tab" data-t="users" type="button">👥 Usuarios</button>
       <button class="tab" data-t="pub" type="button">🖼️ Publicados</button>
@@ -67,6 +68,11 @@ h2{font-size:1rem;margin:26px 0 12px;display:flex;align-items:center;gap:8px}.ta
     <div class="tabp on" data-t="pend">
       <h2>Pendientes de revisión <span class="pill" id="np">0</span></h2>
       <div id="pend" class="grid"><p class="none">Cargando…</p></div>
+    </div>
+
+    <div class="tabp" data-t="rep">
+      <h2>Mensajes reportados <span class="pill" id="nr">0</span></h2>
+      <div id="reps" class="list"></div>
     </div>
 
     <div class="tabp" data-t="msgs">
@@ -120,7 +126,7 @@ firebase.initializeApp({
 const db=firebase.database(),auth=firebase.auth(),$=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const OK=/^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+\/=]+$/;
-let PEND={},USERS={},BANS={},PUB={},COM={},MUTES={};
+let REP={},PEND={},USERS={},BANS={},PUB={},COM={},MUTES={};
 
 /* Pestañas */
 function tab(t){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('.tabp').forEach(p=>p.classList.toggle('on',p.dataset.t===t))}
@@ -171,6 +177,8 @@ document.addEventListener('click',async e=>{
     else if(a==='ban'&&u)await ban(id,u.nombre);
     else if(a==='mute'&&u)openMute(id,u.nombre);
     else if(a==='unmute'){if(confirm('¿Quitar el silencio?'))await db.ref('silenciados/'+id).remove()}
+    else if(a==='rok'){await db.ref('reportes/'+id).remove()}
+    else if(a==='rdel'&&REP[id]){if(confirm('¿Borrar el mensaje reportado y sus respuestas?')){await delMsg(REP[id].msgId);await db.ref('reportes/'+id).remove()}}
     else if(a==='cdel'){if(confirm('¿Borrar este mensaje y sus respuestas?'))await delMsg(id)}
     else if(a==='cmute')openMute(id,(u&&u.nombre)||'usuario');
     else if(a==='cban')await ban(id,(u&&u.nombre)||'usuario');
@@ -183,6 +191,11 @@ document.addEventListener('click',async e=>{
   }catch(err){alert('No se pudo completar la acción.')}
 });
 
+function drawReps(){
+  const ids=Object.keys(REP).sort((a,b)=>Number(REP[b].fecha)-Number(REP[a].fecha));
+  $('nr').textContent=$('trp').textContent=ids.length;$('trp').classList.toggle('hot',ids.length>0);
+  $('reps').innerHTML=ids.length?ids.map(i=>{const d=REP[i];return`<div class="card user"><div><b>${esc(String(d.msgAutor||'').slice(0,24))}</b> <span class="tag">${esc(String(d.motivo||'').slice(0,60))}</span><div style="word-break:break-word">${esc(String(d.texto||'(sin texto)').slice(0,200))}</div><div class="meta">reportado por ${esc(String(d.autor||'').slice(0,24))} · ${fmt(d.fecha)}</div></div><div class="row">${btn('rdel','🗑 Borrar mensaje','no',i)}${d.msgUid?btn('cmute','⏱ Silenciar','sec',d.msgUid)+btn('cban','⛔ Banear','sec',d.msgUid):''}${btn('rok','✅ Descartar','ok',i)}</div></div>`}).join(''):'<p class="none">No hay reportes. 🎉</p>';
+}
 const isMuted=i=>MUTES[i]&&Number(MUTES[i].hasta)>Date.now();
 const fmt=t=>new Date(Number(t)||0).toLocaleString();
 function drawMutes(){
@@ -218,13 +231,14 @@ setInterval(()=>{if(!$('panel').hidden){drawMutes();drawUsers()}},30000);
 
 auth.onAuthStateChanged(u=>{
   $('login').hidden=!!u;$('panel').hidden=!u;$('barR').hidden=!u;
-  ['pendientes','dibujos','usuarios','baneados','silenciados','comentarios'].forEach(p=>db.ref(p).off());
+  ['pendientes','dibujos','usuarios','baneados','silenciados','comentarios','reportes'].forEach(p=>db.ref(p).off());
   if(!u){$('pw').value='';return}
   $('who').textContent=u.email;$('perm').textContent='';
   db.ref('usuarios').on('value',s=>{USERS=s.val()||{};drawUsers()},perm);
   db.ref('baneados').on('value',s=>{BANS=s.val()||{};drawUsers()},perm);
   db.ref('silenciados').on('value',s=>{MUTES=s.val()||{};drawMutes();drawUsers()},perm);
   db.ref('comentarios').limitToLast(100).on('value',s=>{COM={};s.forEach(c=>{COM[c.key]=c.val()});drawMsgs()},perm);
+  db.ref('reportes').on('value',s=>{REP=s.val()||{};drawReps()},perm);
   db.ref('pendientes').on('value',s=>{
     PEND={};s.forEach(c=>{PEND[c.key]=c.val()});const ids=Object.keys(PEND).reverse();
     $('np').textContent=$('tbp').textContent=ids.length;$('tbp').classList.toggle('hot',ids.length>0);
